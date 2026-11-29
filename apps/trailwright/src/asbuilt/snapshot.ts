@@ -11,7 +11,7 @@ const traffic = z.enum(['management', 'compute', 'storage']);
 export const snapshotSchema = z.object({
   schema: z.literal(SNAPSHOT_SCHEMA),
   capturedAt: z.string().optional(),
-  source: z.object({ tool: z.string().default(''), version: z.string().default(''), note: z.string().default('') }).default({}),
+  source: z.object({ tool: z.string().default(''), version: z.string().default(''), note: z.string().default('') }).prefault({}),
   cluster: z
     .object({
       name: z.string().optional(),

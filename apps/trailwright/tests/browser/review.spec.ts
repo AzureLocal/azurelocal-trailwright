@@ -26,7 +26,7 @@ test('review lists findings with Learn sources and exports files', async ({ page
   expect((await handoff).suggestedFilename()).toMatch(/-handoff\.md$/);
 
   const infra = page.waitForEvent('download');
-  await page.getByRole('button', { name: /infrastructure\.yml/ }).click();
+  await page.getByRole('button', { name: /^infrastructure\.yml/ }).click();
   expect((await infra).suggestedFilename()).toBe('infrastructure.yml');
 });
 

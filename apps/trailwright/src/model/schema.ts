@@ -60,7 +60,7 @@ const sbeSchema = z
     // Side-load at build time: skip (the default), winrm_copy or node_pull.
     delivery: z.enum(['skip', 'winrm_copy', 'node_pull']).default('skip'),
   })
-  .default({});
+  .prefault({});
 
 const hardwareSchema = z.object({
   // The OEM and the model of the machines (infrastructure.yml hardware.vendor and hardware.model).
@@ -174,7 +174,7 @@ const privatePathSchema = z
     arcPrivateLinkScopeOnNetwork: z.boolean().default(false),
     proxyBypass: z.string().default(''),
   })
-  .default({});
+  .prefault({});
 
 const connectivitySchema = z.object({
   path: z.enum(['direct', 'proxy', 'arc-gateway', 'proxy-arc-gateway', 'private-path']),
@@ -222,7 +222,7 @@ const driveLayoutSchema = z
     capacity: driveGroupSchema.default({ media: 'nvme', count: 0, sizeTB: 0 }),
     cache: driveGroupSchema.default({ media: 'nvme', count: 0, sizeTB: 0 }),
   })
-  .default({});
+  .prefault({});
 
 const sanLunSchema = z.object({
   name: z.string(),
@@ -277,7 +277,7 @@ const deploymentSchema = z
     sanType: z.enum(['fibre-channel', 'iscsi']).default('fibre-channel'),
     cloud: z.enum(['public', 'government']).default('public'),
   })
-  .default({});
+  .prefault({});
 
 const provisioningSchema = z
   .object({
@@ -302,7 +302,7 @@ const provisioningSchema = z
     // Step 6A (Azure portal) or 6B (ARM template).
     deployMethod: z.enum(['portal', 'arm']).default('portal'),
   })
-  .default({});
+  .prefault({});
 
 // Decision 8 of the network design framework: the management IP pool and the infrastructure network.
 const infrastructureSchema = z
@@ -316,7 +316,7 @@ const infrastructureSchema = z
     // 0 means the default (untagged) VLAN; it cannot be changed after deployment.
     managementVlan: z.number().int().min(0).max(4094).default(0),
   })
-  .default({});
+  .prefault({});
 
 // The security level and settings of the deployment, and the telemetry choices.
 const securitySchema = z
@@ -334,7 +334,7 @@ const securitySchema = z
     euLocation: z.boolean().default(false),
     episodicData: z.boolean().default(true),
   })
-  .default({});
+  .prefault({});
 
 // Decision 11: software defined networking. Hyperconverged: SDN enabled by Azure Arc (logical networks and network security groups only).
 // Disaggregated: logical networks on the external fabric (VXLAN EVPN), no Network Controller.
@@ -356,7 +356,7 @@ const sdnSchema = z
     defaultAccessPolicy: z.boolean().default(false),
     logicalNetworks: z.array(logicalNetworkSchema).default([]),
   })
-  .default({});
+  .prefault({});
 
 // Disconnected operations (air-gapped): the control plane appliance, its ingress and management endpoints, identity and certificates.
 const disconnectedSchema = z
@@ -381,7 +381,7 @@ const disconnectedSchema = z
     resourceGroup: z.string().default('azurelocal-management-cluster'),
     internalCa: z.boolean().default(false),
   })
-  .default({});
+  .prefault({});
 
 const findingSchema = z.object({
   id: z.string(),
@@ -413,7 +413,7 @@ export const projectSchema = z.object({
   findings: z.array(findingSchema),
   // Answers to the schema 5 questions the screens do not ask (src/questions/answers.ts), as an infrastructure.yml document.
   // The export fills them in where the screens give no value, and leaves out the ones that do not apply.
-  answers: z.record(z.string(), z.unknown()).default({}),
+  answers: z.record(z.string(), z.unknown()).prefault({}),
 });
 
 export type Project = z.infer<typeof projectSchema>;

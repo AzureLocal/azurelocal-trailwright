@@ -3,6 +3,7 @@
 // Trailwright edits a Draft (every key optional) and exports an Infrastructure; tests validate every exported
 // document against the full schema, including the rules that make a section required.
 import type { AzureLocalInfrastructureYml, Intent as GenIntent, Node as GenNode, NetworkDevice as GenNetworkDevice } from './schema.gen';
+import vendoredSchema from './infrastructure.schema.json';
 
 export type Infrastructure = AzureLocalInfrastructureYml;
 export type Scenario = Infrastructure['scenario'];
@@ -21,4 +22,6 @@ export type Draft = DeepPartial<Infrastructure>;
 
 export const SCHEMA_MAJOR = 5;
 // The version of the vendored schema. The infrastructure.yml export writes it as _metadata.schema_version.
-export const SCHEMA_VERSION = '5.6.35';
+// It is read from the vendored schema (the version its _metadata.schema_version description names as current), so syncing the
+// schema is all it takes to move it.
+export const SCHEMA_VERSION: string = /The current version is (\d+\.\d+\.\d+)\./.exec(vendoredSchema.properties._metadata.properties.schema_version.description)?.[1] ?? '';

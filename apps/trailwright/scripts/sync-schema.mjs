@@ -5,10 +5,10 @@
 //
 // The toolkit's config/variables/schema/infrastructure.schema.json is the only source of the schema (it is generated from the
 // master registry there). This script copies it to src/infra/ and public/schema/ (the site publishes it), copies the part
-// Trailwright writes (schema/tools/trailwright.schema.json) next to it, sets SCHEMA_VERSION in src/infra/types.ts to the
-// version the schema names as current, and runs npm run schema:types. With --check it changes nothing and exits 1 when a copy
+// Trailwright writes (schema/tools/trailwright.schema.json) next to it, SCHEMA_VERSION (src/infra/types.ts) follows the
+// copied schema's current version, and it runs npm run schema:types. With --check it changes nothing and exits 1 when a copy
 // differs from the toolkit's: the same comparison tests/infrastructureSchema.test.ts makes.
-import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -46,9 +46,8 @@ if (!version) {
   process.stderr.write('The toolkit schema does not name its current version.\n');
   process.exit(2);
 }
-const typesFile = join(root, 'src', 'infra', 'types.ts');
-const typesText = readFileSync(typesFile, 'utf8');
-const current = /SCHEMA_VERSION = '(\d+\.\d+\.\d+)'/.exec(typesText)?.[1];
+// SCHEMA_VERSION in src/infra/types.ts is read from the vendored schema, so the version moves with the copy.
+const current = versionOf(copies[0][1]);
 
 if (check) {
   for (const [, to] of stale) process.stdout.write(`differs from the toolkit: ${to}\n`);
@@ -57,7 +56,6 @@ if (check) {
 }
 
 for (const [from, to] of stale) copyFileSync(from, to);
-if (current !== version) writeFileSync(typesFile, typesText.replace(/SCHEMA_VERSION = '\d+\.\d+\.\d+'/, `SCHEMA_VERSION = '${version}'`));
 const types = spawnSync(process.execPath, [join(root, 'scripts', 'schema-types.mjs')], { stdio: 'inherit' });
 process.stdout.write(`schema ${version}: ${stale.length} file(s) copied from ${toolkit}\n`);
 process.exit(types.status ?? 1);

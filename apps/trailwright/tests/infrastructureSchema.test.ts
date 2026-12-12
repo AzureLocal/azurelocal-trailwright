@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import Ajv2020 from 'ajv/dist/2020';
 import { describe, expect, it } from 'vitest';
@@ -48,7 +48,12 @@ describe(`infrastructure.yml follows the toolkit's schema ${SCHEMA_VERSION}`, ()
   // The toolkit (config/variables) generates the schema. With AZL_TOOLKIT_ROOT set (CI checks the toolkit out next to this
   // repository) the vendored copies must be the toolkit's: the same content (line endings aside) and the same version.
   // npm run schema:sync copies the toolkit's files here and regenerates the types.
-  const toolkitRoot = process.env.AZL_TOOLKIT_ROOT;
+  // Without AZL_TOOLKIT_ROOT the sibling checkout azurelocal-toolkit is used when it exists; with neither, these two tests are skipped
+  // (CI without the toolkit still passes) and the reason is printed below.
+  const defaultToolkit = 'f:/git/azurelocal/azurelocal-toolkit';
+  const hasSchema = (root: string | undefined): root is string => !!root && existsSync(resolve(root, 'config', 'variables', 'schema', 'infrastructure.schema.json'));
+  const toolkitRoot = [process.env.AZL_TOOLKIT_ROOT, defaultToolkit].find(hasSchema);
+  if (!toolkitRoot) console.warn('Skipping the toolkit schema comparison: set AZL_TOOLKIT_ROOT to an azurelocal-toolkit checkout (or check it out at ' + defaultToolkit + ').');
   const lf = (file: string): string => readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
   const toolkitFile = (...parts: string[]): string => resolve(toolkitRoot ?? '', 'config', 'variables', 'schema', ...parts);
   it.skipIf(!toolkitRoot)("the vendored schema is the toolkit's, in content and in version", () => {

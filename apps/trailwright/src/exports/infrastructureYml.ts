@@ -322,7 +322,7 @@ function operations(p: P): Draft['operations'] {
 }
 
 // The OS version of both install routes, and what simplified machine provisioning needs.
-function provisioning(p: P): Draft['provisioning'] {
+function provisioning(p: P, vault: string): Draft['provisioning'] {
   const v = p.provisioning;
   const osVersion = text(v.osVersion) || text(p.release.build);
   if (v.osInstall !== 'simplified') return { os_version: osVersion };
@@ -332,8 +332,9 @@ function provisioning(p: P): Draft['provisioning'] {
       site_name: v.siteName,
       resource_group: v.siteResourceGroup,
       maintenance_iso: v.maintenanceIso,
-      // The local administrator the machines are provisioned with is the deployment's local administrator.
-      admin: { username: p.identity.localAdminUsername, password: ref(text(v.adminKeyVaultName), SECRET.provisioningAdmin) },
+      // The local administrator the machines are provisioned with is the deployment's local administrator. Its password is read from
+      // the platform vault (the one in key_vaults), so no second vault is listed.
+      admin: { username: p.identity.localAdminUsername, password: ref(vault, SECRET.provisioningAdmin) },
       media_share: { name: v.mediaShareName, host: v.mediaShareHost },
       ...(text(v.timeServer) ? { ntp: { configuration: 'Manual' as const, server: text(v.timeServer) } } : {}),
     },
@@ -401,7 +402,7 @@ export function buildInfrastructure(p: Project): Draft {
     },
     sdn: { enabled: p.sdn.enabled, ...(p.sdn.enabled ? { prefix: p.sdn.prefix, dns_records: p.sdn.dnsRecords } : {}) },
     operations: operations(p),
-    provisioning: provisioning(p),
+    provisioning: provisioning(p, vault),
     ...(p.deployment.mode === 'disconnected' ? { disconnected: disconnected(p) } : {}),
     // The subscription of the instance, by name.
     ...(text(lz.subscriptionName) ? { landing_zone: { subscriptions: [{ name: text(lz.subscriptionName), id: lz.subscriptionId, role: 'azure_local' as const }] } } : {}),
@@ -412,32 +413,7 @@ export function buildInfrastructure(p: Project): Draft {
   if (out.networking?.management) delete out.networking.management.ip_assignment;
   const kv = out.cluster?.key_vault;
   if (kv?.name && holdsReferencesOf(out, kv.name)) kv.create_new = false;
-  addReferencedVaults(out, text(lz.subscriptionId), text(lz.resourceGroup));
   return out;
-}
-
-// The names of the vaults that keyvault://<vault>/<secret> values in the document name, in order of first use.
-export function referencedVaults(doc: unknown): string[] {
-  const found: string[] = [];
-  const walk = (v: unknown): void => {
-    if (typeof v === 'string') {
-      const m = /^keyvault:\/\/([^/]+)\//i.exec(v);
-      if (m && !found.some((f) => f.toLowerCase() === m[1].toLowerCase())) found.push(m[1]);
-    } else if (Array.isArray(v)) v.forEach(walk);
-    else if (v && typeof v === 'object') Object.entries(v).forEach(([k, x]) => { if (k !== 'key_vaults') walk(x); });
-  };
-  walk(doc);
-  return found;
-}
-
-// key_vaults lists every vault a reference names (the schema requires it). A vault the design does not describe is placed in the
-// subscription and resource group of the landing zone; without those, it is left out and the validator reports the gap.
-function addReferencedVaults(doc: Draft, subscriptionId: string, resourceGroup: string): void {
-  if (!subscriptionId || !resourceGroup) return;
-  const listed = new Set((doc.key_vaults ?? []).map((k) => (k.name ?? '').toLowerCase()));
-  const missing = referencedVaults(doc).filter((v) => !listed.has(v.toLowerCase()));
-  if (!missing.length) return;
-  doc.key_vaults = [...(doc.key_vaults ?? []), ...missing.map((name) => ({ name, subscription_id: subscriptionId, resource_group: resourceGroup, purpose: 'credentials' }))];
 }
 
 // Whether a keyvault://<vault>/<secret> reference to the vault is written anywhere in the document: those secrets are read before the

@@ -215,14 +215,11 @@ describe('where a value of the design goes', () => {
     expect(exported(noVault).identity.local_admin).toEqual({ username: 'azladmin' });
   });
 
-  it('lists every vault a reference names in key_vaults, once', () => {
-    const p = sample('private path with SDN');
-    const doc = exported(p);
-    const names = (doc.key_vaults as { name: string }[]).map((k) => k.name);
-    expect(names).toContain('kv-iic-mgmt-01');
-    expect(new Set(names.map((n) => n.toLowerCase())).size).toBe(names.length);
-    const refs = JSON.stringify(doc).match(/keyvault:\/\/[^/"]+/g) ?? [];
-    for (const r of refs) expect(names.map((n) => n.toLowerCase())).toContain(r.slice('keyvault://'.length).toLowerCase());
+  it('reads the ZTP admin password from the platform vault, so key_vaults needs no second entry', () => {
+    const doc = exported(sample('private path with SDN'));
+    const vault = (doc.key_vaults as { name: string }[])[0].name;
+    expect(doc.provisioning.simplified.admin.password).toBe(`keyvault://${vault}/provisioning-admin-password`);
+    expect(doc.key_vaults).toHaveLength(1);
   });
 
   it('writes a SAN design with its cluster networks and without Storage Spaces Direct keys', () => {
@@ -241,7 +238,7 @@ describe('where a value of the design goes', () => {
     const doc = exported(sample('private path with SDN, simplified'));
     expect(doc.provisioning).toEqual({
       os_version: '12.2611.1004.9',
-      simplified: { site_name: 'iic-site-01', resource_group: 'rg-iic-azl-01', maintenance_iso: 'latest', admin: { username: 'azladmin', password: 'keyvault://kv-iic-mgmt-01/provisioning-admin-password' }, media_share: { name: 'ztp-virtual-usb', host: '198.51.100.5' }, ntp: { configuration: 'Manual', server: 'time.example.com' } },
+      simplified: { site_name: 'iic-site-01', resource_group: 'rg-iic-azl-01', maintenance_iso: 'latest', admin: { username: 'azladmin', password: 'keyvault://kv-example-azl-001/provisioning-admin-password' }, media_share: { name: 'ztp-virtual-usb', host: '198.51.100.5' }, ntp: { configuration: 'Manual', server: 'time.example.com' } },
     });
     expect(doc.nodes[0]).toEqual({ name: 'node1', management: { ip_address: '192.0.2.11', mac_address: '00:00:5E:00:53:11' }, serial_number: 'EXAMPLE-0001', bmc: { ip_address: '198.51.100.11' } });
     expect(doc.site.time_zone).toBe('UTC');

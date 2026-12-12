@@ -224,6 +224,14 @@ export interface AzureLocalInfrastructureYml {
        */
       client_id?: string;
       /**
+       * Schema 5.6.39. Service principal only: a secret reference to the client secret (keyvault://<vault>/<secret>, the vault listed in key_vaults; env://<name>, file://<name> or command://<name>). Never the value. Connect-AzureSession.ps1 -AsAutomationIdentity reads it through the toolkit resolver, in memory; a keyvault:// reference is read with a sign-in that already exists for the tenant. Prefer certificate_thumbprint, which needs no secret. Leave it out for a managed identity.
+       */
+      client_secret?: string;
+      /**
+       * Schema 5.6.39. Service principal only: thumbprint (40 hex characters) of the service principal certificate in the certificate store of the machine that runs the automation (CurrentUser or LocalMachine My). Connect-AzureSession.ps1 -AsAutomationIdentity signs in with it before it considers client_secret. Not a secret.
+       */
+      certificate_thumbprint?: string;
+      /**
        * Object ID (GUID) of the identity's principal in Microsoft Entra ID. Not a secret. The Terraform identity module assigns the roles of the deployment identity to this ID. Read it from the identity in the Azure portal, or with Get-AzADServicePrincipal.
        */
       object_id?: string;
@@ -625,7 +633,7 @@ export interface AzureLocalInfrastructureYml {
        */
       package_size_bytes?: number;
       /**
-       * Opt-in (schema 5.4.2): the toolkit side-loads an SBE only when you set winrm_copy or node_pull here; no value means no delivery, and a hardware.sbe block with no delivery copies nothing and touches no C:\SBE. Nothing in the toolkit sets this key for you. How the SBE package reaches the nodes. It lands in each node's C:\SBE during OS configuration. winrm_copy: the toolkit copies the files over WinRM (a PSSession, TCP 5985) from the host it runs on, so that host must reach the nodes' management subnet (the operator host if it can, or a runner that can); needs the nodes' local administrator as -Credential. node_pull: each node downloads the files itself from node_pull_url, a read-only HTTPS or SMB location that you serve from a host the nodes can reach; the toolkit checks the SHA-256 on the node after the download. skip (default, also when the key is absent): the toolkit does not deliver the package, the Sbe step reports it as not delivered (an SBE you configured and placed yourself), and no other step is affected. There is no Azure storage account route: Azure Arc Run Command cannot carry a file.
+       * How the SBE package reaches the nodes (schema 5.4.2; default changed to winrm_copy in 5.7.0). When you leave this out and hardware.sbe.source_path or bundle_path is set (and requirement is not not_applicable), OS configuration uses winrm_copy: it checks each node first and copies only if the package is missing. Set node_pull or skip to choose another route. It lands in each node's C:\SBE during OS configuration. winrm_copy: the toolkit copies the files over WinRM (a PSSession, TCP 5985) from the host it runs on, so that host must reach the nodes' management subnet (the operator host if it can, or a runner that can); needs the nodes' local administrator as -Credential. node_pull: each node downloads the files itself from node_pull_url, a read-only HTTPS or SMB location that you serve from a host the nodes can reach; the toolkit checks the SHA-256 on the node after the download. skip: the toolkit does not deliver the package, the Sbe step reports it as not delivered (an SBE you configured and placed yourself), and no other step is affected. There is no Azure storage account route: Azure Arc Run Command cannot carry a file.
        */
       delivery?: 'winrm_copy' | 'node_pull' | 'skip';
       /**
@@ -1249,6 +1257,10 @@ export interface AzureLocalInfrastructureYml {
        * How the OS configuration run joins the machines to the domain. Optional. (since 5.5)
        */
       join_options?: {
+        /**
+         * Schema 5.6.40. Where the domain join puts the computer objects of the nodes. cluster_ou (default): the join uses ou_path, and pre-cluster check ID-AD-008 fails a node whose computer object is outside it. default_container: the join does not use ou_path, the computer objects stay in the default Computers container, and ID-AD-008 passes a node outside the cluster OU (the deployment, not the join, then decides where they go).
+         */
+        node_placement?: 'default_container' | 'cluster_ou';
         /**
          * true: before the deployment, a machine already joined to this domain but sitting in another OU is moved into ou_path. false (default): it is reported as blocked and left where it is. Microsoft does not support moving the computer objects to another OU after the deployment, so a machine that is already part of a cluster is never moved, whatever this says. (since 5.5)
          */

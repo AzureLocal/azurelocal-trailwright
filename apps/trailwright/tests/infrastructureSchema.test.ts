@@ -215,6 +215,16 @@ describe('where a value of the design goes', () => {
     expect(exported(noVault).identity.local_admin).toEqual({ username: 'azladmin' });
   });
 
+  it('lists every vault a reference names in key_vaults, once', () => {
+    const p = sample('private path with SDN');
+    const doc = exported(p);
+    const names = (doc.key_vaults as { name: string }[]).map((k) => k.name);
+    expect(names).toContain('kv-iic-mgmt-01');
+    expect(new Set(names.map((n) => n.toLowerCase())).size).toBe(names.length);
+    const refs = JSON.stringify(doc).match(/keyvault:\/\/[^/"]+/g) ?? [];
+    for (const r of refs) expect(names.map((n) => n.toLowerCase())).toContain(r.slice('keyvault://'.length).toLowerCase());
+  });
+
   it('writes a SAN design with its cluster networks and without Storage Spaces Direct keys', () => {
     const doc = exported(sample('disaggregated SAN'));
     expect(doc.storage).toEqual({ san: { type: 'iscsi', infra_volume_lun_id: 'LUN-INFRA-0001', performance_history_lun_id: 'LUN-PERF-0002' } });

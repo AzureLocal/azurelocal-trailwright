@@ -412,7 +412,32 @@ export function buildInfrastructure(p: Project): Draft {
   if (out.networking?.management) delete out.networking.management.ip_assignment;
   const kv = out.cluster?.key_vault;
   if (kv?.name && holdsReferencesOf(out, kv.name)) kv.create_new = false;
+  addReferencedVaults(out, text(lz.subscriptionId), text(lz.resourceGroup));
   return out;
+}
+
+// The names of the vaults that keyvault://<vault>/<secret> values in the document name, in order of first use.
+export function referencedVaults(doc: unknown): string[] {
+  const found: string[] = [];
+  const walk = (v: unknown): void => {
+    if (typeof v === 'string') {
+      const m = /^keyvault:\/\/([^/]+)\//i.exec(v);
+      if (m && !found.some((f) => f.toLowerCase() === m[1].toLowerCase())) found.push(m[1]);
+    } else if (Array.isArray(v)) v.forEach(walk);
+    else if (v && typeof v === 'object') Object.entries(v).forEach(([k, x]) => { if (k !== 'key_vaults') walk(x); });
+  };
+  walk(doc);
+  return found;
+}
+
+// key_vaults lists every vault a reference names (the schema requires it). A vault the design does not describe is placed in the
+// subscription and resource group of the landing zone; without those, it is left out and the validator reports the gap.
+function addReferencedVaults(doc: Draft, subscriptionId: string, resourceGroup: string): void {
+  if (!subscriptionId || !resourceGroup) return;
+  const listed = new Set((doc.key_vaults ?? []).map((k) => (k.name ?? '').toLowerCase()));
+  const missing = referencedVaults(doc).filter((v) => !listed.has(v.toLowerCase()));
+  if (!missing.length) return;
+  doc.key_vaults = [...(doc.key_vaults ?? []), ...missing.map((name) => ({ name, subscription_id: subscriptionId, resource_group: resourceGroup, purpose: 'credentials' }))];
 }
 
 // Whether a keyvault://<vault>/<secret> reference to the vault is written anywhere in the document: those secrets are read before the

@@ -50,10 +50,10 @@ describe(`infrastructure.yml follows the toolkit's schema ${SCHEMA_VERSION}`, ()
   // npm run schema:sync copies the toolkit's files here and regenerates the types.
   // Without AZL_TOOLKIT_ROOT the sibling checkout azurelocal-toolkit is used when it exists; with neither, these two tests are skipped
   // (CI without the toolkit still passes) and the reason is printed below.
-  const defaultToolkit = 'f:/git/azurelocal/azurelocal-toolkit';
+  const defaultToolkit = new URL('../../../../azurelocal/azurelocal-toolkit', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
   const hasSchema = (root: string | undefined): root is string => !!root && existsSync(resolve(root, 'config', 'variables', 'schema', 'infrastructure.schema.json'));
   const toolkitRoot = [process.env.AZL_TOOLKIT_ROOT, defaultToolkit].find(hasSchema);
-  if (!toolkitRoot) console.warn('Skipping the toolkit schema comparison: set AZL_TOOLKIT_ROOT to an azurelocal-toolkit checkout (or check it out at ' + defaultToolkit + ').');
+  if (!toolkitRoot) console.warn('Skipping the toolkit schema comparison: set AZL_TOOLKIT_ROOT to an azurelocal-toolkit checkout (or check it out next to the trailwright repository folder, at ' + defaultToolkit + ').');
   const lf = (file: string): string => readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
   const toolkitFile = (...parts: string[]): string => resolve(toolkitRoot ?? '', 'config', 'variables', 'schema', ...parts);
   it.skipIf(!toolkitRoot)("the vendored schema is the toolkit's, in content and in version", () => {

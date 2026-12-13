@@ -8,7 +8,7 @@ Surveyor answers "does it fit" for sizing. Trailwright answers "how is it built"
 
 - the ARM and Bicep parameters for Microsoft's deployment templates (all eight templates, contract-tested);
 - `infrastructure.yml` with a published JSON Schema;
-- an environment file and Terraform variables for the Azure Local deploy automation (with `CHANGE-ME` placeholders for what a design cannot know);
+- Terraform variables for the Azure Local deploy automation (with `CHANGE-ME` placeholders for what a design cannot know);
 - schedules (CSV, Excel), a switch port plan, a topology (draw.io), the design handoff (Markdown, PDF) and the project JSON.
 
 It also compares a design with an as-built snapshot (for example from Azure Local Ranger) and shows drift.

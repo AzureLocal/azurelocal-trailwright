@@ -2,7 +2,7 @@
 
 ## What it is
 
-Azure Local Trailwright is a guided design tool for Azure Local. You answer questions in order, and each answer decides which questions come next. At the end it produces files you can use directly in your automation: the ARM and Bicep parameters for the Microsoft deployment templates, the Azure Local Toolkit `infrastructure.yml`, an environment file and Terraform variables for the deploy automation, a machine provisioning manifest, schedules, a topology diagram and a design document.
+Azure Local Trailwright is a guided design tool for Azure Local. You answer questions in order, and each answer decides which questions come next. At the end it produces files you can use directly in your automation: the ARM and Bicep parameters for the Microsoft deployment templates, the Azure Local Toolkit `infrastructure.yml`, Terraform variables for the deploy automation, a machine provisioning manifest, schedules, a topology diagram and a design document.
 
 Surveyor answers "does it fit" for sizing. Trailwright answers "how is it built." Neither tool deploys anything.
 
@@ -67,6 +67,7 @@ Each export has its own button on the Review step.
 | ARM parameters, deploy | The same file with `deploymentMode` set to `Deploy`. |
 | Bicep parameters | A `.bicepparam` file; secrets are read from environment variables. |
 | Machine provisioning manifest | The values for simplified machine provisioning. |
+| Disconnected operations script | A PowerShell script of the documented steps (shown only for a disconnected design); passwords are asked for when it runs. |
 | Switch port plan | CSV: for each node port, the switch (ToR1 and ToR2, or Leaf A and Leaf B for disaggregated), port mode, VLANs, MTU and QoS, for the network team. |
 | Nodes, VLAN and IP plan schedules | CSV files, and one Excel workbook. |
 | Topology | A draw.io diagram. |

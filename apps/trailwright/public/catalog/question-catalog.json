@@ -1,0 +1,3627 @@
+{
+  "format": 1,
+  "generated_by": "azurelocal-trailwright",
+  "schema_version": "5.6.35",
+  "release": "2611",
+  "owners": {
+    "architect": "Solution architect",
+    "datacenter": "Datacenter and hardware",
+    "network": "Network team",
+    "identity": "Active Directory and identity",
+    "azure": "Azure administrator",
+    "security": "Security",
+    "operations": "Operations"
+  },
+  "steps": [
+    {
+      "id": "scenario",
+      "title": "Design decisions",
+      "order": 1
+    },
+    {
+      "id": "site",
+      "title": "Site and environment",
+      "order": 2
+    },
+    {
+      "id": "azure",
+      "title": "Azure",
+      "order": 3
+    },
+    {
+      "id": "machines",
+      "title": "Machines and hardware",
+      "order": 4
+    },
+    {
+      "id": "storage",
+      "title": "Storage",
+      "order": 5
+    },
+    {
+      "id": "network",
+      "title": "Network",
+      "order": 6
+    },
+    {
+      "id": "outbound",
+      "title": "Outbound connectivity",
+      "order": 7
+    },
+    {
+      "id": "identity",
+      "title": "Identity",
+      "order": 8
+    },
+    {
+      "id": "cluster",
+      "title": "Instance",
+      "order": 9
+    },
+    {
+      "id": "provisioning",
+      "title": "Operating system",
+      "order": 10
+    },
+    {
+      "id": "security",
+      "title": "Security",
+      "order": 11
+    },
+    {
+      "id": "disconnected",
+      "title": "Disconnected operations",
+      "order": 12
+    },
+    {
+      "id": "operations",
+      "title": "Operations",
+      "order": 13
+    },
+    {
+      "id": "devices",
+      "title": "Network devices",
+      "order": 14
+    },
+    {
+      "id": "landing-zone",
+      "title": "Azure foundation",
+      "order": 15,
+      "optional": true
+    },
+    {
+      "id": "devops",
+      "title": "CI/CD",
+      "order": 16,
+      "optional": true
+    }
+  ],
+  "questions": [
+    {
+      "order": 1,
+      "id": "scenario.connectivity",
+      "path": "scenario.connectivity",
+      "step": "scenario",
+      "label": "How does the instance connect to Azure?",
+      "help": "Connected instances are managed from Azure. Disconnected operations run a local control plane for sites that cannot depend on Azure, such as sovereign or air-gapped sites.",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/plan/cloud-deployment-network-considerations#decision-1-determine-connectivity-mode",
+      "owner": "architect",
+      "kind": "choice",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "when_applies",
+      "options": [
+        {
+          "value": "connected",
+          "label": "Connected",
+          "description": "Managed from the Azure portal and Azure Resource Manager. The usual choice."
+        },
+        {
+          "value": "disconnected",
+          "label": "Disconnected operations",
+          "description": "A local control plane appliance on a management cluster. Needs its own identity, certificates and network endpoints."
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "id": "scenario.cloud",
+      "path": "scenario.cloud",
+      "step": "scenario",
+      "label": "Which Azure cloud?",
+      "owner": "architect",
+      "kind": "choice",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "when_applies",
+      "options": [
+        {
+          "value": "public",
+          "label": "Azure public cloud"
+        },
+        {
+          "value": "government",
+          "label": "Azure Government",
+          "description": "US Government regions; Microsoft publishes a separate deployment template."
+        }
+      ]
+    },
+    {
+      "order": 3,
+      "id": "scenario.storage_architecture",
+      "path": "scenario.storage_architecture",
+      "step": "scenario",
+      "label": "Where does the storage live?",
+      "help": "This decides most of the hardware, network and storage questions. Storage Spaces Direct pools the drives in the machines. A disaggregated design keeps data on an external SAN and scales compute and storage separately.",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/plan/cloud-deployment-network-considerations#decision-2-determine-architecture",
+      "owner": "architect",
+      "kind": "choice",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "when_applies",
+      "options": [
+        {
+          "value": "s2d",
+          "label": "Storage Spaces Direct",
+          "description": "Hyperconverged: local drives in every machine, 1 to 16 machines."
+        },
+        {
+          "value": "san",
+          "label": "External SAN",
+          "description": "Disaggregated: Fibre Channel or iSCSI storage, up to 64 machines. No local data drives, no storage network."
+        },
+        {
+          "value": "hybrid",
+          "label": "Both",
+          "description": "Storage Spaces Direct and SAN LUNs in the same instance."
+        }
+      ]
+    },
+    {
+      "order": 4,
+      "id": "nodes.count",
+      "path": "nodes",
+      "step": "scenario",
+      "label": "How many machines?",
+      "help": "You name each machine later. The count decides which storage and topology options are possible.",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/plan/cloud-deployment-network-considerations#decision-4-determine-cluster-size",
+      "owner": "architect",
+      "kind": "count",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "when_applies"
+    },
+    {
+      "order": 5,
+      "id": "scenario.topology",
+      "path": "scenario.topology",
+      "step": "scenario",
+      "label": "Standard or rack aware?",
+      "help": "A rack aware cluster splits the machines between two rooms or racks (local availability zones) so the instance survives the loss of one.",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/plan/cloud-deployment-network-considerations#decision-3-determine-cluster-topology",
+      "owner": "architect",
+      "kind": "choice",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "when_applies",
+      "options": [
+        {
+          "value": "standard",
+          "label": "Standard"
+        },
+        {
+          "value": "rack_aware",
+          "label": "Rack aware",
+          "description": "Two zones with the same number of machines; needs a witness and a dedicated storage network between the racks."
+        }
+      ]
+    },
+    {
+      "order": 6,
+      "id": "scenario.storage_connectivity",
+      "path": "scenario.storage_connectivity",
+      "step": "scenario",
+      "label": "Do the machines connect to each other for storage through switches?",
+      "help": "Switchless storage cables the machines directly to each other and saves storage switches, but the instance cannot grow later without recabling to switches.",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/plan/cloud-deployment-network-considerations#decision-5-determine-storage-connectivity",
+      "owner": "network",
+      "kind": "choice",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "when_applies",
+      "options": [
+        {
+          "value": "switched",
+          "label": "Through switches",
+          "description": "Storage traffic goes through the top-of-rack switches. Up to 16 machines; machines can be added later."
+        },
+        {
+          "value": "switchless",
+          "label": "Switchless",
+          "description": "Direct cables between every pair of machines, 2 to 4 machines."
+        }
+      ]
+    },
+    {
+      "order": 7,
+      "id": "scenario.identity",
+      "path": "scenario.identity",
+      "step": "scenario",
+      "label": "How do the machines authenticate?",
+      "help": "Active Directory joins the machines to your domain. Local identity needs no domain: the instance keeps its secrets in Azure Key Vault.",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/deploy/deployment-local-identity-with-key-vault-overview",
+      "owner": "identity",
+      "kind": "choice",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "when_applies",
+      "options": [
+        {
+          "value": "active_directory",
+          "label": "Active Directory",
+          "description": "Needs a domain the machines can reach, a dedicated OU and an LCM deployment user."
+        },
+        {
+          "value": "local_identity",
+          "label": "Local identity with Key Vault",
+          "description": "No domain. Windows Admin Center is not supported; manage with PowerShell, Azure Monitor and the portal."
+        }
+      ]
+    },
+    {
+      "order": 8,
+      "id": "scenario.os_install",
+      "path": "scenario.os_install",
+      "step": "scenario",
+      "label": "How does the operating system get onto the machines?",
+      "help": "From an ISO, installed on each machine (there is no unattended install), or by simplified machine provisioning from Azure, which azurelocal-ztp automates end to end through the BMC.",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/deploy/simplified-machine-provisioning",
+      "owner": "architect",
+      "kind": "choice",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "when_applies",
+      "options": [
+        {
+          "value": "iso",
+          "label": "Install from an ISO",
+          "description": "Install the OS on each machine, then register it with Azure Arc."
+        },
+        {
+          "value": "simplified",
+          "label": "Simplified machine provisioning (ZTP)",
+          "description": "Azure provisions the OS through the BMC. Needs each machine’s serial number, BMC address and management MAC. Preview, East US only."
+        }
+      ]
+    },
+    {
+      "order": 9,
+      "id": "scenario.outbound_path",
+      "path": "scenario.outbound_path",
+      "step": "scenario",
+      "label": "How do the machines reach Azure?",
+      "help": "The path every machine and the Arc resource bridge use for outbound traffic.",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/plan/cloud-deployment-network-considerations#decision-10-determine-outbound-connectivity",
+      "owner": "network",
+      "kind": "choice",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "when_applies",
+      "options": [
+        {
+          "value": "direct",
+          "label": "Direct",
+          "description": "Outbound through the firewall to the required endpoints."
+        },
+        {
+          "value": "proxy",
+          "label": "Through a proxy"
+        },
+        {
+          "value": "arc_gateway",
+          "label": "Arc gateway",
+          "description": "Fewer endpoints to allow: traffic goes through an Arc gateway resource."
+        },
+        {
+          "value": "proxy_arc_gateway",
+          "label": "Proxy and Arc gateway"
+        },
+        {
+          "value": "private_path",
+          "label": "Private path",
+          "description": "Over ExpressRoute or site-to-site VPN, through an Azure firewall, with Arc gateway."
+        }
+      ]
+    },
+    {
+      "order": 10,
+      "id": "scenario.deploy_method",
+      "path": "scenario.deploy_method",
+      "step": "scenario",
+      "label": "How is the cluster deployed?",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/deploy/deployment-introduction#validated-network-topologies",
+      "owner": "architect",
+      "kind": "choice",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "when_applies",
+      "options": [
+        {
+          "value": "portal",
+          "label": "Azure portal",
+          "description": "With disconnected operations, the local portal of the control plane."
+        },
+        {
+          "value": "arm",
+          "label": "ARM template",
+          "description": "Repeatable, and what the automation uses. Trailwright writes the parameter file."
+        }
+      ]
+    },
+    {
+      "order": 11,
+      "id": "environment.name",
+      "path": "environment.name",
+      "step": "site",
+      "group": "Environment",
+      "label": "Environment name",
+      "help": "Lowercase letters, digits and hyphens. Names the files Trailwright writes.",
+      "owner": "architect",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "when_applies"
+    },
+    {
+      "order": 12,
+      "id": "environment.type",
+      "path": "environment.type",
+      "step": "site",
+      "group": "Environment",
+      "label": "Environment type",
+      "owner": "architect",
+      "kind": "select",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "when_applies",
+      "options": [
+        {
+          "value": "lab",
+          "label": "Lab"
+        },
+        {
+          "value": "demo",
+          "label": "Demo"
+        },
+        {
+          "value": "poc",
+          "label": "Proof of concept"
+        },
+        {
+          "value": "dev",
+          "label": "Development"
+        },
+        {
+          "value": "test",
+          "label": "Test"
+        },
+        {
+          "value": "stg",
+          "label": "Staging"
+        },
+        {
+          "value": "prd",
+          "label": "Production"
+        }
+      ]
+    },
+    {
+      "order": 13,
+      "id": "environment.owner",
+      "path": "environment.owner",
+      "step": "site",
+      "group": "Environment",
+      "label": "Owner",
+      "owner": "architect",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "conditional"
+    },
+    {
+      "order": 14,
+      "id": "environment.description",
+      "path": "environment.description",
+      "step": "site",
+      "group": "Environment",
+      "label": "Description",
+      "owner": "architect",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "conditional"
+    },
+    {
+      "order": 15,
+      "id": "site.code",
+      "path": "site.code",
+      "step": "site",
+      "group": "Site",
+      "label": "Site code",
+      "help": "2 to 8 uppercase letters or digits, for example DAL01.",
+      "owner": "datacenter",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "when_applies"
+    },
+    {
+      "order": 16,
+      "id": "site.name",
+      "path": "site.name",
+      "step": "site",
+      "group": "Site",
+      "label": "Site name",
+      "help": "Also the display name of the provisioning site in Azure, with simplified provisioning.",
+      "owner": "datacenter",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "when_applies"
+    },
+    {
+      "order": 17,
+      "id": "site.location",
+      "path": "site.location",
+      "step": "site",
+      "group": "Site",
+      "label": "Location",
+      "owner": "datacenter",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "conditional"
+    },
+    {
+      "order": 18,
+      "id": "site.customer",
+      "path": "site.customer",
+      "step": "site",
+      "group": "Site",
+      "label": "Customer",
+      "owner": "architect",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "conditional"
+    },
+    {
+      "order": 19,
+      "id": "site.time_zone",
+      "path": "site.time_zone",
+      "step": "site",
+      "group": "Site",
+      "label": "Time zone",
+      "help": "Windows time zone ID, for example UTC or Eastern Standard Time. Simplified provisioning sets it on every machine.",
+      "owner": "datacenter",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "conditional"
+    },
+    {
+      "order": 20,
+      "id": "tags",
+      "path": "tags",
+      "step": "site",
+      "group": "Tags",
+      "label": "Azure tags",
+      "help": "One per line, as name=value. Applied to what the automation creates. Simplified provisioning does not support a policy that requires tags.",
+      "owner": "azure",
+      "kind": "map",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "conditional"
+    },
+    {
+      "order": 21,
+      "id": "azure.tenant_id",
+      "path": "azure.tenant_id",
+      "step": "azure",
+      "group": "Tenant and subscription",
+      "label": "Tenant ID",
+      "owner": "azure",
+      "kind": "guid",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "when_applies"
+    },
+    {
+      "order": 22,
+      "id": "azure.subscription_id",
+      "path": "azure.subscription_id",
+      "step": "azure",
+      "group": "Tenant and subscription",
+      "label": "Subscription ID",
+      "help": "Where the Arc machines and the instance are created.",
+      "owner": "azure",
+      "kind": "guid",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "when_applies"
+    },
+    {
+      "order": 23,
+      "id": "azure.resource_group",
+      "path": "azure.resource_group",
+      "step": "azure",
+      "group": "Tenant and subscription",
+      "label": "Resource group",
+      "owner": "azure",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "when_applies"
+    },
+    {
+      "order": 24,
+      "id": "azure.location",
+      "path": "azure.location",
+      "step": "azure",
+      "group": "Tenant and subscription",
+      "label": "Azure region",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/concepts/system-requirements-23h2#azure-requirements",
+      "owner": "azure",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "when_applies"
+    },
+    {
+      "order": 25,
+      "id": "azure.hci_resource_provider_object_id",
+      "path": "azure.hci_resource_provider_object_id",
+      "step": "azure",
+      "group": "Tenant and subscription",
+      "label": "Azure Local resource provider object ID",
+      "help": "The object ID of the Microsoft.AzureStackHCI resource provider in your tenant. Find it with (Get-AzADServicePrincipal -ApplicationId 1412d89f-b8a8-4111-b4fd-e82905cbd85d).Id. Automation that can read the directory looks it up itself.",
+      "owner": "azure",
+      "kind": "guid",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "conditional"
+    },
+    {
+      "order": 26,
+      "id": "azure.custom_location",
+      "path": "azure.custom_location",
+      "step": "azure",
+      "group": "Tenant and subscription",
+      "label": "Custom location name",
+      "owner": "azure",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "conditional"
+    },
+    {
+      "order": 27,
+      "id": "azure.automation_identity.type",
+      "path": "azure.automation_identity.type",
+      "step": "azure",
+      "group": "Automation identity",
+      "label": "Identity that runs the automation",
+      "help": "Pipelines, ZTP and the ARM deployment run as this identity with no one signed in. Leave empty when a person runs them.",
+      "owner": "azure",
+      "kind": "select",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "conditional",
+      "options": [
+        {
+          "value": "managed_identity",
+          "label": "Managed identity"
+        },
+        {
+          "value": "service_principal",
+          "label": "Service principal"
+        }
+      ]
+    },
+    {
+      "order": 28,
+      "id": "azure.automation_identity.name",
+      "path": "azure.automation_identity.name",
+      "step": "azure",
+      "group": "Automation identity",
+      "label": "Identity name",
+      "owner": "azure",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies"
+    },
+    {
+      "order": 29,
+      "id": "key_vaults",
+      "path": "key_vaults",
+      "step": "azure",
+      "group": "Key Vaults",
+      "label": "Key Vaults the secrets are in",
+      "help": "Every keyvault:// reference names one of these. Trailwright never stores a secret: it records where each one is.",
+      "owner": "azure",
+      "kind": "table",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "when_applies",
+      "columns": [
+        {
+          "key": "name",
+          "label": "Vault name",
+          "kind": "text",
+          "required": true
+        },
+        {
+          "key": "subscription_id",
+          "label": "Subscription ID",
+          "kind": "guid",
+          "required": true
+        },
+        {
+          "key": "resource_group",
+          "label": "Resource group",
+          "kind": "text",
+          "required": true
+        },
+        {
+          "key": "purpose",
+          "label": "Purpose",
+          "kind": "text"
+        }
+      ]
+    },
+    {
+      "order": 30,
+      "id": "nodes.name",
+      "path": "nodes[].name",
+      "step": "machines",
+      "group": "Machines",
+      "label": "Name",
+      "help": "Host name, up to 15 characters. Also the Arc machine name, unless simplified provisioning gives it another.",
+      "owner": "datacenter",
+      "kind": "text",
+      "per_node": true,
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "when_applies"
+    },
+    {
+      "order": 31,
+      "id": "nodes.management.ip_address",
+      "path": "nodes[].management.ip_address",
+      "step": "machines",
+      "group": "Machines",
+      "label": "Management address",
+      "help": "In the management subnet, outside the infrastructure pool. How it gets onto the machine is the management IP assignment on the Network step.",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/plan/cloud-deployment-network-considerations#decision-8-determine-management-ips-and-infrastructure-network",
+      "owner": "network",
+      "kind": "ipv4",
+      "per_node": true,
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "when_applies"
+    },
+    {
+      "order": 32,
+      "id": "nodes.management.mac_address",
+      "path": "nodes[].management.mac_address",
+      "step": "machines",
+      "group": "Machines",
+      "label": "Management port MAC",
+      "help": "The management port. Provisioning targets the port by this MAC: with a static IP assignment, simplified provisioning sets the management address on it, and node preparation finds the adapter by it. With DHCP, reserve the management address for this MAC. Simplified provisioning needs it in every IP assignment mode.",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/deploy/simplified-machine-provisioning",
+      "owner": "datacenter",
+      "kind": "mac",
+      "per_node": true,
+      "collected": "discoverable",
+      "applies_conditionally": false,
+      "required": "conditional"
+    },
+    {
+      "order": 33,
+      "id": "nodes.arc_machine_name",
+      "path": "nodes[].arc_machine_name",
+      "step": "machines",
+      "group": "Machines",
+      "label": "Arc machine name",
+      "help": "The name of the machine’s Arc resource. Leave it empty to use the host name. Simplified provisioning sets it when it claims the machine; without it the service names the machine ROE1-<id>, and an Arc machine can’t be renamed. 1-54 letters, digits, -, _ and ., not ending in a dot.",
+      "learn_url": "https://learn.microsoft.com/azure/templates/microsoft.hybridcompute/machines#property-values",
+      "owner": "azure",
+      "kind": "text",
+      "per_node": true,
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional"
+    },
+    {
+      "order": 34,
+      "id": "nodes.serial_number",
+      "path": "nodes[].serial_number",
+      "step": "machines",
+      "group": "Machines",
+      "label": "Serial number",
+      "help": "The serial number (Dell service tag). Simplified provisioning matches each ownership voucher to its machine by it.",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/deploy/simplified-machine-provisioning",
+      "owner": "datacenter",
+      "kind": "text",
+      "per_node": true,
+      "collected": "discoverable",
+      "applies_conditionally": false,
+      "required": "conditional"
+    },
+    {
+      "order": 35,
+      "id": "nodes.bmc.ip_address",
+      "path": "nodes[].bmc.ip_address",
+      "step": "machines",
+      "group": "Machines",
+      "label": "BMC address",
+      "help": "iDRAC, iLO or XCC. Simplified provisioning mounts the provisioning image through it.",
+      "owner": "datacenter",
+      "kind": "ipv4",
+      "per_node": true,
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "conditional"
+    },
+    {
+      "order": 36,
+      "id": "nodes.zone",
+      "path": "nodes[].zone",
+      "step": "machines",
+      "group": "Machines",
+      "label": "Zone",
+      "help": "The room or rack (local availability zone). Two zones, the same number of machines in each. Put machines of the same zone in the same rack: the deployment doesn’t check it.",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/concepts/rack-aware-cluster-requirements",
+      "owner": "datacenter",
+      "kind": "text",
+      "per_node": true,
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies"
+    },
+    {
+      "order": 37,
+      "id": "nodes.rack",
+      "path": "nodes[].rack",
+      "step": "machines",
+      "group": "Machines",
+      "label": "Rack",
+      "owner": "datacenter",
+      "kind": "text",
+      "per_node": true,
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "conditional"
+    },
+    {
+      "order": 38,
+      "id": "nodes.rack_position",
+      "path": "nodes[].rack_position",
+      "step": "machines",
+      "group": "Machines",
+      "label": "Rack position",
+      "owner": "datacenter",
+      "kind": "text",
+      "per_node": true,
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "conditional"
+    },
+    {
+      "order": 39,
+      "id": "nodes.storage_ips",
+      "path": "nodes[].storage_ips",
+      "step": "machines",
+      "group": "Machines",
+      "label": "Storage addresses",
+      "help": "One per storage network, in order, because automatic storage addresses are off.",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/plan/cloud-deployment-network-considerations#custom-ips-for-storage",
+      "owner": "network",
+      "kind": "ipv4-list",
+      "per_node": true,
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies"
+    },
+    {
+      "order": 40,
+      "id": "hardware.vendor",
+      "path": "hardware.vendor",
+      "step": "machines",
+      "group": "Hardware",
+      "label": "Vendor",
+      "help": "For example Dell, HPE, Lenovo or DataON. Picks the OEM extension (SBE) and, with simplified provisioning, the BMC handling.",
+      "owner": "datacenter",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "when_applies"
+    },
+    {
+      "order": 41,
+      "id": "hardware.model",
+      "path": "hardware.model",
+      "step": "machines",
+      "group": "Hardware",
+      "label": "Model",
+      "help": "For example AX-760. Must be in the Azure Local catalog; simplified provisioning supports a shorter list of validated hardware.",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/deploy/simplified-machine-provisioning",
+      "owner": "datacenter",
+      "kind": "text",
+      "collected": "discoverable",
+      "applies_conditionally": false,
+      "required": "when_applies"
+    },
+    {
+      "order": 42,
+      "id": "hardware.cpu_cores",
+      "path": "hardware.cpu_cores",
+      "step": "machines",
+      "group": "Hardware",
+      "label": "Physical cores per machine",
+      "owner": "datacenter",
+      "kind": "number",
+      "collected": "discoverable",
+      "applies_conditionally": false,
+      "required": "conditional"
+    },
+    {
+      "order": 43,
+      "id": "hardware.memory_gib",
+      "path": "hardware.memory_gib",
+      "step": "machines",
+      "group": "Hardware",
+      "label": "Memory per machine (GiB)",
+      "owner": "datacenter",
+      "kind": "number",
+      "collected": "discoverable",
+      "applies_conditionally": false,
+      "required": "conditional"
+    },
+    {
+      "order": 44,
+      "id": "hardware.drives.capacity.media",
+      "path": "hardware.drives.capacity.media",
+      "step": "machines",
+      "group": "Drives",
+      "label": "Capacity drive media",
+      "help": "Every machine has the same drives; Storage Spaces Direct pools them.",
+      "owner": "datacenter",
+      "kind": "select",
+      "collected": "discoverable",
+      "applies_conditionally": true,
+      "required": "conditional",
+      "options": [
+        {
+          "value": "nvme",
+          "label": "NVMe"
+        },
+        {
+          "value": "ssd",
+          "label": "SSD"
+        },
+        {
+          "value": "hdd",
+          "label": "HDD"
+        }
+      ]
+    },
+    {
+      "order": 45,
+      "id": "hardware.drives.capacity.count",
+      "path": "hardware.drives.capacity.count",
+      "step": "machines",
+      "group": "Drives",
+      "label": "Capacity drives per machine",
+      "owner": "datacenter",
+      "kind": "number",
+      "collected": "discoverable",
+      "applies_conditionally": true,
+      "required": "conditional"
+    },
+    {
+      "order": 46,
+      "id": "hardware.drives.capacity.size_tb",
+      "path": "hardware.drives.capacity.size_tb",
+      "step": "machines",
+      "group": "Drives",
+      "label": "Capacity drive size (TB)",
+      "owner": "datacenter",
+      "kind": "number",
+      "collected": "discoverable",
+      "applies_conditionally": true,
+      "required": "conditional"
+    },
+    {
+      "order": 47,
+      "id": "hardware.drives.cache.media",
+      "path": "hardware.drives.cache.media",
+      "step": "machines",
+      "group": "Drives",
+      "label": "Cache drive media",
+      "help": "Optional: a faster tier in front of the capacity drives. Leave empty for all-flash with one drive type.",
+      "owner": "datacenter",
+      "kind": "select",
+      "collected": "discoverable",
+      "applies_conditionally": true,
+      "required": "conditional",
+      "options": [
+        {
+          "value": "nvme",
+          "label": "NVMe"
+        },
+        {
+          "value": "ssd",
+          "label": "SSD"
+        }
+      ]
+    },
+    {
+      "order": 48,
+      "id": "hardware.drives.cache.count",
+      "path": "hardware.drives.cache.count",
+      "step": "machines",
+      "group": "Drives",
+      "label": "Cache drives per machine",
+      "owner": "datacenter",
+      "kind": "number",
+      "collected": "discoverable",
+      "applies_conditionally": true,
+      "required": "conditional"
+    },
+    {
+      "order": 49,
+      "id": "hardware.drives.cache.size_tb",
+      "path": "hardware.drives.cache.size_tb",
+      "step": "machines",
+      "group": "Drives",
+      "label": "Cache drive size (TB)",
+      "owner": "datacenter",
+      "kind": "number",
+      "collected": "discoverable",
+      "applies_conditionally": true,
+      "required": "conditional"
+    },
+    {
+      "order": 50,
+      "id": "hardware.network_cards",
+      "path": "hardware.network_cards",
+      "step": "machines",
+      "group": "Network adapters",
+      "label": "Network adapter ports",
+      "help": "Every port in every machine, by its name in the OS, and what it carries. The intents use these names.",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/plan/cloud-deployment-network-considerations#decision-6-determine-network-adapter-ports-and-configuration",
+      "owner": "datacenter",
+      "kind": "table",
+      "collected": "discoverable",
+      "applies_conditionally": false,
+      "required": "conditional"
+    },
+    {
+      "order": 51,
+      "id": "hardware.gpu.enabled",
+      "path": "hardware.gpu.enabled",
+      "step": "machines",
+      "group": "Hardware",
+      "label": "GPUs in the machines",
+      "owner": "datacenter",
+      "kind": "boolean",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "conditional"
+    },
+    {
+      "order": 52,
+      "id": "hardware.gpu.model",
+      "path": "hardware.gpu.model",
+      "step": "machines",
+      "group": "Hardware",
+      "label": "GPU model",
+      "owner": "datacenter",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional"
+    },
+    {
+      "order": 53,
+      "id": "hardware.gpu.count_per_node",
+      "path": "hardware.gpu.count_per_node",
+      "step": "machines",
+      "group": "Hardware",
+      "label": "GPUs in each machine",
+      "help": "The number of GPUs fitted in every machine. Get-HardwareInventory.ps1 compares it with what the BMC reports. The GPU mode (DDA or GPU-P) has no key in schema 5.6.35, so it is not asked until the toolkit adds one.",
+      "owner": "datacenter",
+      "kind": "number",
+      "collected": "discoverable",
+      "applies_conditionally": true,
+      "required": "conditional"
+    },
+    {
+      "order": 54,
+      "id": "hardware.bmc.username",
+      "path": "hardware.bmc.username",
+      "step": "machines",
+      "group": "BMC login",
+      "label": "BMC user name",
+      "help": "The user name, or a keyvault:// reference to the secret holding it. Used for every machine.",
+      "owner": "datacenter",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies"
+    },
+    {
+      "order": 55,
+      "id": "hardware.bmc.password",
+      "path": "hardware.bmc.password",
+      "step": "machines",
+      "group": "BMC login",
+      "label": "BMC password secret",
+      "help": "keyvault://<vault>/<secret>. Never the password itself.",
+      "owner": "datacenter",
+      "kind": "kvref",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies"
+    },
+    {
+      "order": 56,
+      "id": "hardware.bmc.verify_certificate",
+      "path": "hardware.bmc.verify_certificate",
+      "step": "machines",
+      "group": "BMC login",
+      "label": "Check the BMCs’ TLS certificates",
+      "help": "Off by default: BMCs ship a self-signed certificate, which the provisioning run accepts. Turn it on once the BMCs carry a certificate that the management host trusts.",
+      "owner": "security",
+      "kind": "boolean",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional"
+    },
+    {
+      "order": 57,
+      "id": "hardware.sbe.requirement",
+      "path": "hardware.sbe.requirement",
+      "step": "machines",
+      "group": "OEM extension (SBE)",
+      "label": "Does the Solution Builder Extension requirement apply?",
+      "help": "Download your hardware vendor’s Solution Builder Extension package for your model and the Azure Local version you deploy. It is a requirement: you need it to update the cluster, and the automation reads it from a share and checks it before the cluster is created. Installing it during the build is optional (off by default). Dell AX and MC need a login-gated download from Dell support. Not applicable is for hardware without a Solution Builder Extension, or a cluster that downloads it with the vendor credential.",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/update/solution-builder-extension",
+      "owner": "datacenter",
+      "kind": "select",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "conditional",
+      "options": [
+        {
+          "value": "vendor",
+          "label": "Decided by the vendor (default): the automation's vendor catalog says",
+          "description": "Required for a vendor whose package is a manual download (Dell, HPE, DataON); not required for a vendor whose cluster downloads it (Lenovo Premier)."
+        },
+        {
+          "value": "required",
+          "label": "Required: the package is on a share"
+        },
+        {
+          "value": "not_applicable",
+          "label": "Not applicable (give the reason)"
+        }
+      ]
+    },
+    {
+      "order": 58,
+      "id": "hardware.sbe.not_applicable_reason",
+      "path": "hardware.sbe.not_applicable_reason",
+      "step": "machines",
+      "group": "OEM extension (SBE)",
+      "label": "Why the requirement does not apply",
+      "help": "One sentence, for example: no Solution Builder Extension exists for this hardware model.",
+      "owner": "datacenter",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies"
+    },
+    {
+      "order": 59,
+      "id": "hardware.sbe.source_path",
+      "path": "hardware.sbe.source_path",
+      "step": "machines",
+      "group": "OEM extension (SBE)",
+      "label": "Where is the Solution Builder Extension package? (share or folder)",
+      "help": "A UNC share or folder, for example \\\\files.example.invalid\\sbe\\vendor, with the three files as the vendor delivers them (SBE_Discovery_<vendor>.xml, SBE_<vendor>_<family>_<version>.xml and the .zip). The automation reads it, read only, and checks it before the cluster is created. No credential, token or query string in the path.",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/update/solution-builder-extension",
+      "owner": "datacenter",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional"
+    },
+    {
+      "order": 60,
+      "id": "hardware.sbe.source_username",
+      "path": "hardware.sbe.source_username",
+      "step": "machines",
+      "group": "OEM extension (SBE)",
+      "label": "Account that reads the package share",
+      "help": "Only when the account running the automation cannot read it, for example DOMAIN\\svc-sbe-read. Read access only. Needs the password secret below.",
+      "owner": "datacenter",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional"
+    },
+    {
+      "order": 61,
+      "id": "hardware.sbe.source_password",
+      "path": "hardware.sbe.source_password",
+      "step": "machines",
+      "group": "OEM extension (SBE)",
+      "label": "Password secret of that account",
+      "help": "keyvault://<vault>/<secret>. Never the password itself.",
+      "owner": "datacenter",
+      "kind": "kvref",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional"
+    },
+    {
+      "order": 62,
+      "id": "hardware.sbe.package_sha256",
+      "path": "hardware.sbe.package_sha256",
+      "step": "machines",
+      "group": "OEM extension (SBE)",
+      "label": "SHA-256 of the package .zip (optional)",
+      "help": "As the vendor publishes it, 64 hexadecimal characters. Without it the check uses the hash in the package’s own manifest.",
+      "owner": "datacenter",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional"
+    },
+    {
+      "order": 63,
+      "id": "hardware.sbe.package_size_bytes",
+      "path": "hardware.sbe.package_size_bytes",
+      "step": "machines",
+      "group": "OEM extension (SBE)",
+      "label": "Size of the package .zip in bytes (optional)",
+      "owner": "datacenter",
+      "kind": "number",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional"
+    },
+    {
+      "order": 64,
+      "id": "hardware.sbe.delivery",
+      "path": "hardware.sbe.delivery",
+      "step": "machines",
+      "group": "OEM extension (SBE)",
+      "label": "Install it during the build (side-load)?",
+      "help": "Optional, and off by default. The package is checked before the cluster is created either way, and you still need it for the first update.",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/update/solution-builder-extension",
+      "owner": "datacenter",
+      "kind": "select",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional",
+      "options": [
+        {
+          "value": "skip",
+          "label": "No (default)"
+        },
+        {
+          "value": "winrm_copy",
+          "label": "Yes: copy it to the machines over WinRM"
+        },
+        {
+          "value": "node_pull",
+          "label": "Yes: each machine pulls it from a read-only location"
+        }
+      ]
+    },
+    {
+      "order": 65,
+      "id": "hardware.sbe.node_pull_url",
+      "path": "hardware.sbe.node_pull_url",
+      "step": "machines",
+      "group": "OEM extension (SBE)",
+      "label": "Folder the machines pull the package from",
+      "help": "An address the machines can reach: https://host/sbe/vendor or a UNC folder. Read only, and no credential in the address.",
+      "owner": "datacenter",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies"
+    },
+    {
+      "order": 66,
+      "id": "hardware.sbe.bundle_path",
+      "path": "hardware.sbe.bundle_path",
+      "step": "machines",
+      "group": "OEM extension (SBE)",
+      "label": "SBE folder",
+      "help": "Optional. Folder on the management host with the OEM’s Solution Builder Extension files as downloaded, used to prepare the machines before Validate. It means the same as the package location above, which is the one read when both are set. Without an SBE the machines keep the OEM drivers the OS already has.",
+      "owner": "datacenter",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies"
+    },
+    {
+      "order": 67,
+      "id": "hardware.sbe.version",
+      "path": "hardware.sbe.version",
+      "step": "machines",
+      "group": "OEM extension (SBE)",
+      "label": "SBE version",
+      "help": "The OEM’s SBE version validated with the OS version you pin.",
+      "owner": "datacenter",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "conditional"
+    },
+    {
+      "order": 68,
+      "id": "hardware.sbe.family",
+      "path": "hardware.sbe.family",
+      "step": "machines",
+      "group": "OEM extension (SBE)",
+      "label": "SBE family",
+      "help": "The SBE family of the hardware, for example 16G-45n0c-Intel. Read from the package manifest when the package folder is given.",
+      "owner": "datacenter",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional"
+    },
+    {
+      "order": 69,
+      "id": "hardware.sbe.publisher",
+      "path": "hardware.sbe.publisher",
+      "step": "machines",
+      "group": "OEM extension (SBE)",
+      "label": "SBE publisher",
+      "help": "The publisher of the SBE, for example Dell.",
+      "owner": "datacenter",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional"
+    },
+    {
+      "order": 70,
+      "id": "hardware.sbe.manifest_source",
+      "path": "hardware.sbe.manifest_source",
+      "step": "machines",
+      "group": "OEM extension (SBE)",
+      "label": "SBE manifest location",
+      "help": "A URL or a file path of the SBE manifest.",
+      "owner": "datacenter",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional"
+    },
+    {
+      "order": 71,
+      "id": "hardware.sbe.manifest_creation_date",
+      "path": "hardware.sbe.manifest_creation_date",
+      "step": "machines",
+      "group": "OEM extension (SBE)",
+      "label": "SBE manifest creation date",
+      "help": "As the manifest states it.",
+      "owner": "datacenter",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional"
+    },
+    {
+      "order": 72,
+      "id": "storage.configuration_mode",
+      "path": "storage.configuration_mode",
+      "step": "storage",
+      "group": "Volumes the deployment creates",
+      "label": "Which volumes does the deployment create?",
+      "help": "Express creates the infrastructure volume and a workload volume per machine. Infrastructure only leaves the workload volumes for later.",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/deploy/deployment-azure-resource-manager-template#arm-template-parameters-reference",
+      "owner": "architect",
+      "kind": "select",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional",
+      "options": [
+        {
+          "value": "express",
+          "label": "Infrastructure and workload volumes (recommended)"
+        },
+        {
+          "value": "infra_only",
+          "label": "Infrastructure volume only"
+        },
+        {
+          "value": "keep_storage",
+          "label": "Keep the existing data drives"
+        }
+      ]
+    },
+    {
+      "order": 73,
+      "id": "storage.volumes",
+      "path": "storage.volumes",
+      "step": "storage",
+      "group": "Storage Spaces Direct volumes",
+      "label": "Workload volumes",
+      "help": "Volumes to create after deployment, beyond what the deployment creates.",
+      "learn_url": "https://learn.microsoft.com/windows-server/storage/storage-spaces/plan-volumes#choosing-the-resiliency-type",
+      "owner": "architect",
+      "kind": "table",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional",
+      "columns": [
+        {
+          "key": "name",
+          "label": "Name",
+          "kind": "text",
+          "required": true
+        },
+        {
+          "key": "size_gib",
+          "label": "Size (GiB)",
+          "kind": "number",
+          "required": true
+        },
+        {
+          "key": "resiliency",
+          "label": "Resiliency",
+          "kind": "select",
+          "options": [
+            {
+              "value": "two_way",
+              "label": "Two-way mirror"
+            },
+            {
+              "value": "three_way",
+              "label": "Three-way mirror"
+            },
+            {
+              "value": "four_way",
+              "label": "Four-way mirror"
+            },
+            {
+              "value": "parity",
+              "label": "Dual parity"
+            },
+            {
+              "value": "nested_two_way",
+              "label": "Nested two-way mirror"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "order": 74,
+      "id": "storage.san.type",
+      "path": "storage.san.type",
+      "step": "storage",
+      "group": "SAN",
+      "label": "How do the machines reach the SAN?",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/plan/fiber-channel-no-backup-disaggregated-pattern",
+      "owner": "architect",
+      "kind": "choice",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies",
+      "options": [
+        {
+          "value": "fibre_channel",
+          "label": "Fibre Channel",
+          "description": "Dual-port HBAs to fabrics A and B."
+        },
+        {
+          "value": "iscsi",
+          "label": "iSCSI",
+          "description": "Over Ethernet ports dedicated to iSCSI."
+        }
+      ]
+    },
+    {
+      "order": 75,
+      "id": "storage.san.infra_volume_lun_id",
+      "path": "storage.san.infra_volume_lun_id",
+      "step": "storage",
+      "group": "SAN",
+      "label": "Infrastructure volume LUN ID",
+      "help": "The LUN the deployment uses for the infrastructure volume, at least 250 GB. From the storage team.",
+      "owner": "architect",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies"
+    },
+    {
+      "order": 76,
+      "id": "storage.san.performance_history_lun_id",
+      "path": "storage.san.performance_history_lun_id",
+      "step": "storage",
+      "group": "SAN",
+      "label": "Performance history LUN ID",
+      "help": "At least 20 GB.",
+      "owner": "architect",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies"
+    },
+    {
+      "order": 77,
+      "id": "storage.san.luns",
+      "path": "storage.san.luns",
+      "step": "storage",
+      "group": "SAN",
+      "label": "Workload LUNs",
+      "owner": "architect",
+      "kind": "table",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional",
+      "columns": [
+        {
+          "key": "name",
+          "label": "Name",
+          "kind": "text",
+          "required": true
+        },
+        {
+          "key": "size_gib",
+          "label": "Size (GiB)",
+          "kind": "number",
+          "required": true
+        },
+        {
+          "key": "lun_id",
+          "label": "LUN ID",
+          "kind": "text"
+        }
+      ]
+    },
+    {
+      "order": 78,
+      "id": "storage.san.array.name",
+      "path": "storage.san.array.name",
+      "step": "storage",
+      "group": "SAN array",
+      "label": "Array name",
+      "help": "For example its host name in the array manager. Documentation only.",
+      "owner": "architect",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional"
+    },
+    {
+      "order": 79,
+      "id": "storage.san.array.vendor",
+      "path": "storage.san.array.vendor",
+      "step": "storage",
+      "group": "SAN array",
+      "label": "Array vendor",
+      "help": "The OS configuration matches it with the array’s MPIO vendor and product ID when it claims the array.",
+      "owner": "architect",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional"
+    },
+    {
+      "order": 80,
+      "id": "storage.san.array.model",
+      "path": "storage.san.array.model",
+      "step": "storage",
+      "group": "SAN array",
+      "label": "Array model",
+      "owner": "architect",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional"
+    },
+    {
+      "order": 81,
+      "id": "storage.san.iscsi.targets",
+      "path": "storage.san.iscsi.targets",
+      "step": "storage",
+      "group": "SAN array",
+      "label": "iSCSI targets",
+      "help": "Each target’s IQN and its portals (an address, optionally with a port: 3260 by default). Without them the OS configuration makes no portals or sessions.",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/plan/fiber-channel-no-backup-disaggregated-pattern",
+      "owner": "architect",
+      "kind": "table",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional",
+      "columns": [
+        {
+          "key": "iqn",
+          "label": "Target IQN",
+          "kind": "text",
+          "required": true
+        },
+        {
+          "key": "portals",
+          "label": "Portals (comma separated)",
+          "kind": "list",
+          "required": true
+        },
+        {
+          "key": "fabric",
+          "label": "Network (A or B)",
+          "kind": "select",
+          "options": [
+            {
+              "value": "A",
+              "label": "A"
+            },
+            {
+              "value": "B",
+              "label": "B"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "order": 82,
+      "id": "storage.san.fibre_channel.fabrics",
+      "path": "storage.san.fibre_channel.fabrics",
+      "step": "storage",
+      "group": "SAN array",
+      "label": "Fibre Channel fabrics",
+      "help": "For example A and B. Zoning is done on the SAN switch, not by the toolkit.",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/plan/fiber-channel-no-backup-disaggregated-pattern",
+      "owner": "network",
+      "kind": "table",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional",
+      "columns": [
+        {
+          "key": "name",
+          "label": "Fabric name",
+          "kind": "text",
+          "required": true
+        },
+        {
+          "key": "switch",
+          "label": "Switch",
+          "kind": "text"
+        },
+        {
+          "key": "zone_set",
+          "label": "Active zone set",
+          "kind": "text"
+        }
+      ]
+    },
+    {
+      "order": 83,
+      "id": "storage.san.fibre_channel.target_wwpns",
+      "path": "storage.san.fibre_channel.target_wwpns",
+      "step": "storage",
+      "group": "SAN array",
+      "label": "Array target ports (WWPNs)",
+      "help": "The array’s target ports and the fabric each is cabled to. Zoning lets each machine’s HBA ports see them. Do not zone the HBAs until after the Azure Local deployment.",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/plan/fiber-channel-no-backup-disaggregated-pattern",
+      "owner": "network",
+      "kind": "table",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional",
+      "columns": [
+        {
+          "key": "wwpn",
+          "label": "WWPN",
+          "kind": "text",
+          "required": true
+        },
+        {
+          "key": "fabric",
+          "label": "Fabric",
+          "kind": "text",
+          "required": true
+        }
+      ]
+    },
+    {
+      "order": 84,
+      "id": "nodes.san.initiator_iqn",
+      "path": "nodes[].san.initiator_iqn",
+      "step": "storage",
+      "group": "SAN array",
+      "label": "iSCSI initiator name (IQN)",
+      "help": "The machine’s iSCSI initiator name, unique in the file. Used for LUN masking on the array.",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/plan/fiber-channel-no-backup-disaggregated-pattern",
+      "owner": "datacenter",
+      "kind": "text",
+      "per_node": true,
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional"
+    },
+    {
+      "order": 85,
+      "id": "networking.management.subnet",
+      "path": "networking.management.subnet",
+      "step": "network",
+      "group": "Management network",
+      "label": "Management subnet",
+      "help": "CIDR, for example 192.0.2.0/24. The machines, the infrastructure pool and the gateway are all in it.",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/plan/cloud-deployment-network-considerations#decision-8-determine-management-ips-and-infrastructure-network",
+      "owner": "network",
+      "kind": "cidr",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "when_applies"
+    },
+    {
+      "order": 86,
+      "id": "networking.management.gateway",
+      "path": "networking.management.gateway",
+      "step": "network",
+      "group": "Management network",
+      "label": "Default gateway",
+      "help": "The one default gateway. It must allow outbound traffic to Azure and answer ICMP from the infrastructure pool.",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/plan/cloud-deployment-network-considerations#decision-8-determine-management-ips-and-infrastructure-network",
+      "owner": "network",
+      "kind": "ipv4",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "when_applies"
+    },
+    {
+      "order": 87,
+      "id": "networking.management.vlan_id",
+      "path": "networking.management.vlan_id",
+      "step": "network",
+      "group": "Management network",
+      "label": "Management VLAN",
+      "help": "0 for the default (untagged) VLAN, which Microsoft recommends. A tagged VLAN is set on the adapters before Arc registration. It can’t change after deployment.",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/plan/cloud-deployment-network-considerations#decision-8-determine-management-ips-and-infrastructure-network",
+      "owner": "network",
+      "kind": "number",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "conditional"
+    },
+    {
+      "order": 88,
+      "id": "networking.management.dns_servers",
+      "path": "networking.management.dns_servers",
+      "step": "network",
+      "group": "Management network",
+      "label": "DNS servers",
+      "help": "They must resolve your on-premises domains and the Azure endpoints, and at least one must run outside the cluster. They can’t change after deployment.",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/plan/cloud-deployment-network-considerations#decision-8-determine-management-ips-and-infrastructure-network",
+      "owner": "network",
+      "kind": "ipv4-list",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "when_applies"
+    },
+    {
+      "order": 89,
+      "id": "networking.management.ip_assignment",
+      "path": "networking.management.ip_assignment",
+      "step": "network",
+      "group": "Management network",
+      "label": "How does each machine’s management port get its address before deployment?",
+      "help": "The management port is the one with the machine’s management MAC. Decide before the machines are registered with Azure Arc. This isn’t the deployment’s DHCP setting below.",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/plan/cloud-deployment-network-considerations#decision-8-determine-management-ips-and-infrastructure-network",
+      "owner": "network",
+      "kind": "select",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "conditional",
+      "options": [
+        {
+          "value": "static",
+          "label": "Static: set on the port",
+          "description": "The address, mask, gateway, DNS servers and VLAN are set on the port with the management MAC. Simplified provisioning sets them at the OS install; for an ISO install you or the toolkit set them."
+        },
+        {
+          "value": "dhcp",
+          "label": "DHCP, with a reservation",
+          "description": "The port stays on DHCP. Reserve each machine’s management address for its management MAC."
+        },
+        {
+          "value": "preconfigured",
+          "label": "Already configured",
+          "description": "The port is already set up, and the tools don’t change it."
+        }
+      ]
+    },
+    {
+      "order": 90,
+      "id": "networking.management.provisioning_network",
+      "path": "networking.management.provisioning_network",
+      "step": "network",
+      "group": "Management network",
+      "label": "How does the provisioning image get its address, before the machine is claimed?",
+      "help": "Simplified provisioning: the maintenance environment reaches Azure through a port with the provisioning role. dhcp: a DHCP server answers on that port’s network. static: no DHCP there, so a static management port needs another port with DHCP for this.",
+      "owner": "network",
+      "kind": "select",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional",
+      "options": [
+        {
+          "value": "dhcp",
+          "label": "DHCP on the provisioning network"
+        },
+        {
+          "value": "static",
+          "label": "No DHCP on the provisioning network"
+        }
+      ]
+    },
+    {
+      "order": 91,
+      "id": "networking.management.provisioning_dhcp_range.start",
+      "path": "networking.management.provisioning_dhcp_range.start",
+      "step": "network",
+      "group": "Management network",
+      "label": "DHCP range of the provisioning network: first address",
+      "help": "Inside the management subnet. The Device stage scans the range (TCP 20001) for each machine’s maintenance environment. Without it the scan covers the start of the management subnet.",
+      "owner": "network",
+      "kind": "ipv4",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional"
+    },
+    {
+      "order": 92,
+      "id": "networking.management.provisioning_dhcp_range.end",
+      "path": "networking.management.provisioning_dhcp_range.end",
+      "step": "network",
+      "group": "Management network",
+      "label": "DHCP range of the provisioning network: last address",
+      "help": "At most 4096 addresses from the first.",
+      "owner": "network",
+      "kind": "ipv4",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional"
+    },
+    {
+      "order": 93,
+      "id": "networking.management.use_dhcp",
+      "path": "networking.management.use_dhcp",
+      "step": "network",
+      "group": "Management network",
+      "label": "Does the deployment use DHCP for the machine and cluster addresses?",
+      "help": "ARM useDhcp. Static is the usual choice. With DHCP, reserve each machine’s address, and the infrastructure pool still needs static addresses outside the DHCP scope. How the management port gets its address before deployment is the question above.",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/plan/cloud-deployment-network-considerations#decision-8-determine-management-ips-and-infrastructure-network",
+      "owner": "network",
+      "kind": "boolean",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "conditional"
+    },
+    {
+      "order": 94,
+      "id": "networking.management.infrastructure_pool.start",
+      "path": "networking.management.infrastructure_pool.start",
+      "step": "network",
+      "group": "Infrastructure pool",
+      "label": "Infrastructure pool: first address",
+      "help": "At least six consecutive free addresses in the management subnet, not including any machine address. The cluster IP and the Arc resource bridge use them. It can’t change after deployment.",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/plan/cloud-deployment-network-considerations#decision-8-determine-management-ips-and-infrastructure-network",
+      "owner": "network",
+      "kind": "ipv4",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "conditional"
+    },
+    {
+      "order": 95,
+      "id": "networking.management.infrastructure_pool.end",
+      "path": "networking.management.infrastructure_pool.end",
+      "step": "network",
+      "group": "Infrastructure pool",
+      "label": "Infrastructure pool: last address",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/plan/cloud-deployment-network-considerations#decision-8-determine-management-ips-and-infrastructure-network",
+      "owner": "network",
+      "kind": "ipv4",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "conditional"
+    },
+    {
+      "order": 96,
+      "id": "networking.ntp_servers",
+      "path": "networking.ntp_servers",
+      "step": "network",
+      "group": "Time",
+      "label": "Time servers",
+      "help": "Host names or addresses. Every machine syncs to them; with Active Directory, usually the domain controllers.",
+      "owner": "network",
+      "kind": "list",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "conditional"
+    },
+    {
+      "order": 97,
+      "id": "networking.intents",
+      "path": "networking.intents",
+      "step": "network",
+      "group": "Intents",
+      "label": "Network ATC intents",
+      "help": "Which adapters carry management, compute and storage traffic. Exactly one intent carries management.",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/plan/cloud-deployment-network-considerations#decision-7-determine-network-traffic-intents",
+      "owner": "network",
+      "kind": "table",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "when_applies"
+    },
+    {
+      "order": 98,
+      "id": "networking.storage.switchless_links",
+      "path": "networking.storage.switchless_links",
+      "step": "network",
+      "group": "Storage network",
+      "label": "Links between each pair of machines",
+      "help": "Dual links keep a storage path when a cable or port fails.",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/plan/cloud-deployment-network-considerations#decision-5-determine-storage-connectivity",
+      "owner": "network",
+      "kind": "choice",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies",
+      "options": [
+        {
+          "value": "dual",
+          "label": "Two links (recommended)"
+        },
+        {
+          "value": "single",
+          "label": "One link"
+        }
+      ]
+    },
+    {
+      "order": 99,
+      "id": "networking.storage.tor_switches",
+      "path": "networking.storage.tor_switches",
+      "step": "network",
+      "group": "Storage network",
+      "label": "Top-of-rack switches",
+      "owner": "network",
+      "kind": "select",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional",
+      "options": [
+        {
+          "value": 2,
+          "label": "Two"
+        },
+        {
+          "value": 1,
+          "label": "One"
+        }
+      ]
+    },
+    {
+      "order": 100,
+      "id": "networking.storage.layout",
+      "path": "networking.storage.layout",
+      "step": "network",
+      "group": "Storage network",
+      "label": "Do the storage adapters carry anything else?",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/plan/cloud-deployment-network-considerations#decision-6-determine-network-adapter-ports-and-configuration",
+      "owner": "network",
+      "kind": "select",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional",
+      "options": [
+        {
+          "value": "dedicated",
+          "label": "No: dedicated storage ports"
+        },
+        {
+          "value": "converged",
+          "label": "Yes: storage shares ports with compute"
+        }
+      ]
+    },
+    {
+      "order": 101,
+      "id": "networking.storage.auto_ip",
+      "path": "networking.storage.auto_ip",
+      "step": "network",
+      "group": "Storage network",
+      "label": "Let Network ATC assign the storage addresses?",
+      "help": "On by default. Turn it off to give every machine its own address on each storage network.",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/plan/cloud-deployment-network-considerations#custom-ips-for-storage",
+      "owner": "network",
+      "kind": "boolean",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional"
+    },
+    {
+      "order": 102,
+      "id": "networking.storage.networks",
+      "path": "networking.storage.networks",
+      "step": "network",
+      "group": "Storage network",
+      "label": "Storage networks",
+      "help": "One per storage adapter. Network ATC defaults are VLANs 711 and 712.",
+      "owner": "network",
+      "kind": "table",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies",
+      "columns": [
+        {
+          "key": "name",
+          "label": "Name",
+          "kind": "text",
+          "required": true
+        },
+        {
+          "key": "adapter",
+          "label": "Adapter",
+          "kind": "text",
+          "required": true
+        },
+        {
+          "key": "vlan_id",
+          "label": "VLAN",
+          "kind": "number",
+          "required": true
+        },
+        {
+          "key": "subnet",
+          "label": "Subnet",
+          "kind": "cidr"
+        }
+      ]
+    },
+    {
+      "order": 103,
+      "id": "networking.cluster_networks",
+      "path": "networking.cluster_networks",
+      "step": "network",
+      "group": "Cluster networks (SAN)",
+      "label": "Cluster networks",
+      "help": "A disaggregated cluster carries cluster traffic on two standalone ports, one per fabric.",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/plan/fiber-channel-no-backup-disaggregated-pattern",
+      "owner": "network",
+      "kind": "table",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies",
+      "columns": [
+        {
+          "key": "name",
+          "label": "Name",
+          "kind": "text",
+          "required": true
+        },
+        {
+          "key": "adapter",
+          "label": "Adapter",
+          "kind": "text",
+          "required": true
+        },
+        {
+          "key": "vlan_id",
+          "label": "VLAN",
+          "kind": "number",
+          "required": true
+        },
+        {
+          "key": "subnet",
+          "label": "Subnet",
+          "kind": "cidr",
+          "required": true
+        }
+      ]
+    },
+    {
+      "order": 104,
+      "id": "networking.oob.subnet",
+      "path": "networking.oob.subnet",
+      "step": "network",
+      "group": "Out-of-band network",
+      "label": "BMC subnet",
+      "owner": "network",
+      "kind": "cidr",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "conditional"
+    },
+    {
+      "order": 105,
+      "id": "networking.oob.gateway",
+      "path": "networking.oob.gateway",
+      "step": "network",
+      "group": "Out-of-band network",
+      "label": "BMC gateway",
+      "owner": "network",
+      "kind": "ipv4",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "conditional"
+    },
+    {
+      "order": 106,
+      "id": "networking.vlans",
+      "path": "networking.vlans",
+      "step": "network",
+      "group": "VLANs",
+      "label": "VLANs",
+      "help": "Every VLAN in the design, for the switch configuration.",
+      "owner": "network",
+      "kind": "table",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "conditional",
+      "columns": [
+        {
+          "key": "name",
+          "label": "Name",
+          "kind": "text",
+          "required": true
+        },
+        {
+          "key": "id",
+          "label": "VLAN ID",
+          "kind": "number",
+          "required": true
+        },
+        {
+          "key": "subnet",
+          "label": "Subnet",
+          "kind": "cidr"
+        },
+        {
+          "key": "purpose",
+          "label": "Purpose",
+          "kind": "text"
+        }
+      ]
+    },
+    {
+      "order": 107,
+      "id": "networking.logical_networks",
+      "path": "networking.logical_networks",
+      "step": "network",
+      "group": "VM networks",
+      "label": "Logical networks for Azure Local VMs",
+      "help": "Created after deployment. Avoid 10.244.0.0/16, which the Arc resource bridge reserves.",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/plan/cloud-deployment-network-considerations#decision-8-determine-management-ips-and-infrastructure-network",
+      "owner": "network",
+      "kind": "table",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "conditional",
+      "columns": [
+        {
+          "key": "name",
+          "label": "Name",
+          "kind": "text",
+          "required": true
+        },
+        {
+          "key": "vlan_id",
+          "label": "VLAN",
+          "kind": "number"
+        },
+        {
+          "key": "address_prefix",
+          "label": "Subnet",
+          "kind": "cidr"
+        },
+        {
+          "key": "gateway",
+          "label": "Gateway",
+          "kind": "ipv4"
+        }
+      ]
+    },
+    {
+      "order": 108,
+      "id": "identity.local_admin.username",
+      "path": "identity.local_admin.username",
+      "step": "identity",
+      "group": "Local administrator",
+      "label": "Deployment local administrator",
+      "help": "A local administrator on every machine, the same name everywhere. Not the built-in Administrator: the deployment renames it.",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/deploy/deployment-install-os",
+      "owner": "identity",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "when_applies"
+    },
+    {
+      "order": 109,
+      "id": "identity.local_admin.password",
+      "path": "identity.local_admin.password",
+      "step": "identity",
+      "group": "Local administrator",
+      "label": "Its password secret",
+      "help": "At least 14 characters with lowercase, uppercase, a digit and a special character, stored in Key Vault.",
+      "owner": "identity",
+      "kind": "kvref",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "when_applies"
+    },
+    {
+      "order": 110,
+      "id": "identity.active_directory.domain_fqdn",
+      "path": "identity.active_directory.domain_fqdn",
+      "step": "identity",
+      "group": "Active Directory",
+      "label": "Domain",
+      "help": "The domain the machines join, for example corp.example.com.",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/deploy/deployment-prep-active-directory",
+      "owner": "identity",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies"
+    },
+    {
+      "order": 111,
+      "id": "identity.active_directory.netbios_name",
+      "path": "identity.active_directory.netbios_name",
+      "step": "identity",
+      "group": "Active Directory",
+      "label": "NetBIOS domain name",
+      "owner": "identity",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional"
+    },
+    {
+      "order": 112,
+      "id": "identity.active_directory.ou_path",
+      "path": "identity.active_directory.ou_path",
+      "step": "identity",
+      "group": "Active Directory",
+      "label": "Dedicated OU",
+      "help": "The distinguished name of an OU just for this instance, with inheritance blocked. The AD preparation module creates it and the LCM user.",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/deploy/deployment-prep-active-directory",
+      "owner": "identity",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies"
+    },
+    {
+      "order": 113,
+      "id": "identity.active_directory.lcm_user.username",
+      "path": "identity.active_directory.lcm_user.username",
+      "step": "identity",
+      "group": "Active Directory",
+      "label": "LCM deployment user",
+      "help": "The user the deployment runs as. Name only, no domain, up to 20 characters.",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/deploy/deployment-prep-active-directory",
+      "owner": "identity",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies"
+    },
+    {
+      "order": 114,
+      "id": "identity.active_directory.lcm_user.password",
+      "path": "identity.active_directory.lcm_user.password",
+      "step": "identity",
+      "group": "Active Directory",
+      "label": "LCM user password secret",
+      "help": "At least 14 characters with lowercase, uppercase, a digit and a special character.",
+      "owner": "identity",
+      "kind": "kvref",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies"
+    },
+    {
+      "order": 115,
+      "id": "identity.active_directory.domain_controllers",
+      "path": "identity.active_directory.domain_controllers",
+      "step": "identity",
+      "group": "Active Directory",
+      "label": "Domain controller addresses",
+      "help": "For the pre-checks.",
+      "owner": "identity",
+      "kind": "ipv4-list",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional"
+    },
+    {
+      "order": 116,
+      "id": "identity.active_directory.security_groups",
+      "path": "identity.active_directory.security_groups",
+      "step": "identity",
+      "group": "Active Directory",
+      "label": "Security groups",
+      "owner": "identity",
+      "kind": "table",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional",
+      "columns": [
+        {
+          "key": "name",
+          "label": "Name",
+          "kind": "text",
+          "required": true
+        },
+        {
+          "key": "purpose",
+          "label": "Purpose",
+          "kind": "text"
+        }
+      ]
+    },
+    {
+      "order": 117,
+      "id": "identity.local_identity.dns_server_config",
+      "path": "identity.local_identity.dns_server_config",
+      "step": "identity",
+      "group": "Local identity",
+      "label": "How is DNS provided?",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/deploy/deployment-local-identity-with-key-vault",
+      "owner": "network",
+      "kind": "choice",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies",
+      "options": [
+        {
+          "value": "use_dns_server",
+          "label": "Your DNS server",
+          "description": "An existing DNS server holds the zone."
+        },
+        {
+          "value": "use_forwarder",
+          "label": "A forwarder",
+          "description": "The instance forwards to the DNS servers you list."
+        }
+      ]
+    },
+    {
+      "order": 118,
+      "id": "identity.local_identity.dns_zone",
+      "path": "identity.local_identity.dns_zone",
+      "step": "identity",
+      "group": "Local identity",
+      "label": "DNS zone",
+      "owner": "network",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies"
+    },
+    {
+      "order": 119,
+      "id": "identity.local_identity.dns_forwarders",
+      "path": "identity.local_identity.dns_forwarders",
+      "step": "identity",
+      "group": "Local identity",
+      "label": "DNS forwarders",
+      "owner": "network",
+      "kind": "ipv4-list",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies"
+    },
+    {
+      "order": 120,
+      "id": "identity.entra.groups",
+      "path": "identity.entra.groups",
+      "step": "identity",
+      "group": "Entra ID",
+      "label": "Entra ID groups and roles",
+      "help": "Groups that get Azure roles on the instance, for example operators.",
+      "owner": "azure",
+      "kind": "table",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "conditional",
+      "columns": [
+        {
+          "key": "name",
+          "label": "Group",
+          "kind": "text",
+          "required": true
+        },
+        {
+          "key": "purpose",
+          "label": "Purpose",
+          "kind": "text"
+        },
+        {
+          "key": "scope",
+          "label": "Scope",
+          "kind": "text"
+        }
+      ]
+    },
+    {
+      "order": 121,
+      "id": "cluster.name",
+      "path": "cluster.name",
+      "step": "cluster",
+      "group": "Instance",
+      "label": "Instance name",
+      "help": "Also the cluster name: up to 15 letters, digits and hyphens.",
+      "owner": "architect",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "when_applies"
+    },
+    {
+      "order": 122,
+      "id": "cluster.naming_prefix",
+      "path": "cluster.naming_prefix",
+      "step": "cluster",
+      "group": "Instance",
+      "label": "Prefix for the Azure resources it creates",
+      "owner": "azure",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "conditional"
+    },
+    {
+      "order": 123,
+      "id": "cluster.witness.type",
+      "path": "cluster.witness.type",
+      "step": "cluster",
+      "group": "Witness",
+      "label": "Cluster witness",
+      "learn_url": "https://learn.microsoft.com/windows-server/storage/storage-spaces/quorum#cluster-quorum-overview",
+      "owner": "architect",
+      "kind": "choice",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "when_applies",
+      "options": [
+        {
+          "value": "cloud",
+          "label": "Cloud witness",
+          "description": "An Azure Storage account."
+        },
+        {
+          "value": "file_share",
+          "label": "File share witness"
+        },
+        {
+          "value": "none",
+          "label": "No witness"
+        }
+      ]
+    },
+    {
+      "order": 124,
+      "id": "cluster.witness.storage_account",
+      "path": "cluster.witness.storage_account",
+      "step": "cluster",
+      "group": "Witness",
+      "label": "Witness storage account",
+      "help": "3 to 24 lowercase letters and digits.",
+      "owner": "azure",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies"
+    },
+    {
+      "order": 125,
+      "id": "cluster.witness.path",
+      "path": "cluster.witness.path",
+      "step": "cluster",
+      "group": "Witness",
+      "label": "Witness file share",
+      "help": "A UNC path on a Windows server in the same AD forest.",
+      "owner": "identity",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies"
+    },
+    {
+      "order": 126,
+      "id": "cluster.key_vault.name",
+      "path": "cluster.key_vault.name",
+      "step": "cluster",
+      "group": "Key Vault",
+      "label": "Key Vault for the instance",
+      "help": "One per instance. The deployment keeps the instance’s secrets in it; with local identity it holds everything AD would.",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/deploy/deployment-azure-resource-manager-template#arm-template-parameters-reference",
+      "owner": "azure",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "when_applies"
+    },
+    {
+      "order": 127,
+      "id": "cluster.key_vault.create_new",
+      "path": "cluster.key_vault.create_new",
+      "step": "cluster",
+      "group": "Key Vault",
+      "label": "Does the deployment create it?",
+      "owner": "azure",
+      "kind": "boolean",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "conditional"
+    },
+    {
+      "order": 128,
+      "id": "cluster.diagnostics.storage_account",
+      "path": "cluster.diagnostics.storage_account",
+      "step": "cluster",
+      "group": "Key Vault",
+      "label": "Storage account for Key Vault audit logs",
+      "owner": "azure",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "conditional"
+    },
+    {
+      "order": 129,
+      "id": "cluster.deployment_mode",
+      "path": "cluster.deployment_mode",
+      "step": "cluster",
+      "group": "Instance",
+      "label": "Write the ARM parameters for",
+      "owner": "architect",
+      "kind": "select",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional",
+      "options": [
+        {
+          "value": "validate",
+          "label": "Validate (run first)"
+        },
+        {
+          "value": "deploy",
+          "label": "Deploy"
+        }
+      ]
+    },
+    {
+      "order": 130,
+      "id": "deployment.events_directory",
+      "path": "deployment.events_directory",
+      "step": "cluster",
+      "group": "Instance",
+      "label": "Folder for the run event feeds",
+      "help": "Where the toolkit runs write their event feeds and Azure Local Sonar reads them. Leave empty for the default folder under ProgramData. Keep it outside any git working tree.",
+      "owner": "operations",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "conditional"
+    },
+    {
+      "order": 131,
+      "id": "networking.outbound.proxy.url",
+      "path": "networking.outbound.proxy.url",
+      "step": "outbound",
+      "group": "Proxy",
+      "label": "Proxy URL",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/plan/cloud-deployment-network-considerations#decision-10-determine-outbound-connectivity",
+      "owner": "network",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies"
+    },
+    {
+      "order": 132,
+      "id": "networking.outbound.proxy.bypass",
+      "path": "networking.outbound.proxy.bypass",
+      "step": "outbound",
+      "group": "Proxy",
+      "label": "Proxy bypass list",
+      "help": "Include localhost, the machines, the cluster and the infrastructure pool. Not used with Arc gateway.",
+      "owner": "network",
+      "kind": "list",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional"
+    },
+    {
+      "order": 133,
+      "id": "networking.outbound.arc_gateway.name",
+      "path": "networking.outbound.arc_gateway.name",
+      "step": "outbound",
+      "group": "Arc gateway",
+      "label": "Arc gateway resource",
+      "help": "In the same subscription as the machines. Up to five per subscription.",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/deploy/deployment-azure-arc-gateway-overview#supported-and-unsupported-scenarios",
+      "owner": "azure",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies"
+    },
+    {
+      "order": 134,
+      "id": "networking.outbound.private_path.transport",
+      "path": "networking.outbound.private_path.transport",
+      "step": "outbound",
+      "group": "Private path",
+      "label": "Private connection to Azure",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/deploy/deployment-with-azure-arc-gateway-private-path",
+      "owner": "network",
+      "kind": "choice",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies",
+      "options": [
+        {
+          "value": "expressroute",
+          "label": "ExpressRoute"
+        },
+        {
+          "value": "site_to_site_vpn",
+          "label": "Site-to-site VPN"
+        }
+      ]
+    },
+    {
+      "order": 135,
+      "id": "networking.outbound.private_path.virtual_network",
+      "path": "networking.outbound.private_path.virtual_network",
+      "step": "outbound",
+      "group": "Private path",
+      "label": "Azure virtual network",
+      "owner": "azure",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies"
+    },
+    {
+      "order": 136,
+      "id": "networking.outbound.private_path.firewall_private_ip",
+      "path": "networking.outbound.private_path.firewall_private_ip",
+      "step": "outbound",
+      "group": "Private path",
+      "label": "Azure Firewall private address",
+      "owner": "network",
+      "kind": "ipv4",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies"
+    },
+    {
+      "order": 137,
+      "id": "networking.outbound.private_path.firewall_port",
+      "path": "networking.outbound.private_path.firewall_port",
+      "step": "outbound",
+      "group": "Private path",
+      "label": "Explicit proxy port on the firewall",
+      "owner": "network",
+      "kind": "number",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies"
+    },
+    {
+      "order": 138,
+      "id": "provisioning.os_version",
+      "path": "provisioning.os_version",
+      "step": "provisioning",
+      "group": "Operating system",
+      "label": "Solution version",
+      "help": "Pin a version, for example 12.2611.1004.9, so every machine gets the same build and the OEM extension can be checked against it. latest takes whatever is newest on the day.",
+      "owner": "architect",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "when_applies"
+    },
+    {
+      "order": 139,
+      "id": "provisioning.iso.image_source",
+      "path": "provisioning.iso.image_source",
+      "step": "provisioning",
+      "group": "ISO install",
+      "label": "Which image?",
+      "owner": "datacenter",
+      "kind": "select",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional",
+      "options": [
+        {
+          "value": "microsoft",
+          "label": "Microsoft’s image from the Azure portal"
+        },
+        {
+          "value": "oem",
+          "label": "The OEM’s image"
+        }
+      ]
+    },
+    {
+      "order": 140,
+      "id": "provisioning.simplified.site_name",
+      "path": "provisioning.simplified.site_name",
+      "step": "provisioning",
+      "group": "Simplified provisioning (ZTP)",
+      "label": "Provisioning site resource name",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/deploy/simplified-machine-provisioning",
+      "owner": "azure",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies"
+    },
+    {
+      "order": 141,
+      "id": "provisioning.simplified.maintenance_iso",
+      "path": "provisioning.simplified.maintenance_iso",
+      "step": "provisioning",
+      "group": "Simplified provisioning (ZTP)",
+      "label": "Provisioning image",
+      "help": "latest, a train such as 2611, a build such as 10.2610.0.3063, or a Microsoft download URL.",
+      "owner": "architect",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies"
+    },
+    {
+      "order": 142,
+      "id": "provisioning.simplified.admin.username",
+      "path": "provisioning.simplified.admin.username",
+      "step": "provisioning",
+      "group": "Simplified provisioning (ZTP)",
+      "label": "Local administrator of the provisioned OS",
+      "owner": "identity",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies"
+    },
+    {
+      "order": 143,
+      "id": "provisioning.simplified.admin.password",
+      "path": "provisioning.simplified.admin.password",
+      "step": "provisioning",
+      "group": "Simplified provisioning (ZTP)",
+      "label": "Its password secret",
+      "help": "At least 12 characters with lowercase, uppercase, a digit and a special character. Create the secret before the run.",
+      "owner": "identity",
+      "kind": "kvref",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies"
+    },
+    {
+      "order": 144,
+      "id": "provisioning.simplified.media_share.name",
+      "path": "provisioning.simplified.media_share.name",
+      "step": "provisioning",
+      "group": "Simplified provisioning (ZTP)",
+      "label": "SMB share for the provisioning images",
+      "help": "On the management host. The BMCs mount the images from it.",
+      "owner": "datacenter",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies"
+    },
+    {
+      "order": 145,
+      "id": "provisioning.simplified.media_share.host",
+      "path": "provisioning.simplified.media_share.host",
+      "step": "provisioning",
+      "group": "Simplified provisioning (ZTP)",
+      "label": "Management host address, as the BMCs reach it",
+      "help": "Or name the adapter below when the address changes, as on a VPN.",
+      "owner": "network",
+      "kind": "ipv4",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional"
+    },
+    {
+      "order": 146,
+      "id": "provisioning.simplified.media_share.host_adapter",
+      "path": "provisioning.simplified.media_share.host_adapter",
+      "step": "provisioning",
+      "group": "Simplified provisioning (ZTP)",
+      "label": "Or: the adapter whose address the BMCs reach",
+      "owner": "network",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional"
+    },
+    {
+      "order": 147,
+      "id": "security.level",
+      "path": "security.level",
+      "step": "security",
+      "group": "Security",
+      "label": "Security settings",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/manage/manage-secure-baseline#configure-security-settings-during-deployment",
+      "owner": "security",
+      "kind": "choice",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "conditional",
+      "options": [
+        {
+          "value": "recommended",
+          "label": "Recommended",
+          "description": "Microsoft’s secure baseline: every setting on."
+        },
+        {
+          "value": "customized",
+          "label": "Customized",
+          "description": "Turn individual settings off."
+        }
+      ]
+    },
+    {
+      "order": 148,
+      "id": "security.drift_control",
+      "path": "security.drift_control",
+      "step": "security",
+      "group": "Security",
+      "label": "Drift control",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/manage/manage-secure-baseline#configure-security-settings-during-deployment",
+      "owner": "security",
+      "kind": "boolean",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional"
+    },
+    {
+      "order": 149,
+      "id": "security.credential_guard",
+      "path": "security.credential_guard",
+      "step": "security",
+      "group": "Security",
+      "label": "Credential Guard",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/manage/manage-secure-baseline#configure-security-settings-during-deployment",
+      "owner": "security",
+      "kind": "boolean",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional"
+    },
+    {
+      "order": 150,
+      "id": "security.smb_signing",
+      "path": "security.smb_signing",
+      "step": "security",
+      "group": "Security",
+      "label": "SMB signing",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/manage/manage-secure-baseline#configure-security-settings-during-deployment",
+      "owner": "security",
+      "kind": "boolean",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional"
+    },
+    {
+      "order": 151,
+      "id": "security.smb_cluster_encryption",
+      "path": "security.smb_cluster_encryption",
+      "step": "security",
+      "group": "Security",
+      "label": "SMB encryption in the cluster",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/manage/manage-secure-baseline#configure-security-settings-during-deployment",
+      "owner": "security",
+      "kind": "boolean",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional"
+    },
+    {
+      "order": 152,
+      "id": "security.bitlocker_boot_volume",
+      "path": "security.bitlocker_boot_volume",
+      "step": "security",
+      "group": "Security",
+      "label": "BitLocker on the boot volume",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/manage/manage-secure-baseline#configure-security-settings-during-deployment",
+      "owner": "security",
+      "kind": "boolean",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional"
+    },
+    {
+      "order": 153,
+      "id": "security.bitlocker_data_volumes",
+      "path": "security.bitlocker_data_volumes",
+      "step": "security",
+      "group": "Security",
+      "label": "BitLocker on data volumes",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/manage/manage-secure-baseline#configure-security-settings-during-deployment",
+      "owner": "security",
+      "kind": "boolean",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional"
+    },
+    {
+      "order": 154,
+      "id": "security.wdac",
+      "path": "security.wdac",
+      "step": "security",
+      "group": "Security",
+      "label": "Application Control (WDAC)",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/manage/manage-secure-baseline#configure-security-settings-during-deployment",
+      "owner": "security",
+      "kind": "boolean",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional"
+    },
+    {
+      "order": 155,
+      "id": "disconnected.role",
+      "path": "disconnected.role",
+      "step": "disconnected",
+      "group": "Disconnected operations",
+      "label": "Which cluster is this?",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/manage/disconnected-operations-overview",
+      "owner": "architect",
+      "kind": "choice",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies",
+      "options": [
+        {
+          "value": "management",
+          "label": "Management cluster",
+          "description": "Hosts the control plane appliance. Three to 16 machines, Active Directory."
+        },
+        {
+          "value": "workload",
+          "label": "Workload cluster",
+          "description": "Managed by an existing control plane."
+        }
+      ]
+    },
+    {
+      "order": 156,
+      "id": "disconnected.domain_suffix",
+      "path": "disconnected.domain_suffix",
+      "step": "disconnected",
+      "group": "Disconnected operations",
+      "label": "Domain suffix of the control plane endpoints",
+      "owner": "network",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies"
+    },
+    {
+      "order": 157,
+      "id": "disconnected.ingress.ip_address",
+      "path": "disconnected.ingress.ip_address",
+      "step": "disconnected",
+      "group": "Disconnected operations",
+      "label": "Ingress address",
+      "owner": "network",
+      "kind": "ipv4",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies"
+    },
+    {
+      "order": 158,
+      "id": "disconnected.management.ip_address",
+      "path": "disconnected.management.ip_address",
+      "step": "disconnected",
+      "group": "Disconnected operations",
+      "label": "Appliance management address",
+      "owner": "network",
+      "kind": "ipv4",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies"
+    },
+    {
+      "order": 159,
+      "id": "disconnected.dns_server",
+      "path": "disconnected.dns_server",
+      "step": "disconnected",
+      "group": "Disconnected operations",
+      "label": "DNS server for the appliance",
+      "owner": "network",
+      "kind": "ipv4",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies"
+    },
+    {
+      "order": 160,
+      "id": "disconnected.identity.authority",
+      "path": "disconnected.identity.authority",
+      "step": "disconnected",
+      "group": "Disconnected identity",
+      "label": "Identity provider authority",
+      "help": "For example the AD FS URL.",
+      "owner": "identity",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies"
+    },
+    {
+      "order": 161,
+      "id": "disconnected.identity.ldap_server",
+      "path": "disconnected.identity.ldap_server",
+      "step": "disconnected",
+      "group": "Disconnected identity",
+      "label": "LDAP server",
+      "owner": "identity",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies"
+    },
+    {
+      "order": 162,
+      "id": "disconnected.internal_ca",
+      "path": "disconnected.internal_ca",
+      "step": "disconnected",
+      "group": "Disconnected identity",
+      "label": "Certificates from an internal CA",
+      "owner": "security",
+      "kind": "boolean",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional"
+    },
+    {
+      "order": 163,
+      "id": "sdn.enabled",
+      "path": "sdn.enabled",
+      "step": "operations",
+      "group": "Software defined networking",
+      "label": "Enable SDN enabled by Azure Arc?",
+      "help": "Logical networks and network security groups for Azure Local VMs, managed from Azure.",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/plan/cloud-deployment-network-considerations#decision-11-determine-software-defined-networking-sdn",
+      "owner": "network",
+      "kind": "boolean",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "conditional"
+    },
+    {
+      "order": 164,
+      "id": "operations.update_method",
+      "path": "operations.update_method",
+      "step": "operations",
+      "group": "Updates",
+      "label": "How are updates applied?",
+      "owner": "operations",
+      "kind": "select",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "conditional",
+      "options": [
+        {
+          "value": "portal",
+          "label": "Azure Update Manager in the portal"
+        },
+        {
+          "value": "powershell",
+          "label": "PowerShell"
+        }
+      ]
+    },
+    {
+      "order": 165,
+      "id": "operations.monitoring.enabled",
+      "path": "operations.monitoring.enabled",
+      "step": "operations",
+      "group": "Monitoring",
+      "label": "Turn on Insights (Azure Monitor)?",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/manage/monitor-single-23h2#enable-insights",
+      "owner": "operations",
+      "kind": "boolean",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "conditional"
+    },
+    {
+      "order": 166,
+      "id": "operations.monitoring.log_analytics_workspace",
+      "path": "operations.monitoring.log_analytics_workspace",
+      "step": "operations",
+      "group": "Monitoring",
+      "label": "Log Analytics workspace",
+      "owner": "operations",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies"
+    },
+    {
+      "order": 167,
+      "id": "operations.monitoring.workspace_resource_group",
+      "path": "operations.monitoring.workspace_resource_group",
+      "step": "operations",
+      "group": "Monitoring",
+      "label": "Workspace resource group",
+      "owner": "operations",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies"
+    },
+    {
+      "order": 168,
+      "id": "operations.notifications.emails",
+      "path": "operations.notifications.emails",
+      "step": "operations",
+      "group": "Monitoring",
+      "label": "Who gets the alerts",
+      "owner": "operations",
+      "kind": "list",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional"
+    },
+    {
+      "order": 169,
+      "id": "operations.backup.enabled",
+      "path": "operations.backup.enabled",
+      "step": "operations",
+      "group": "Backup",
+      "label": "Back up the VMs?",
+      "owner": "operations",
+      "kind": "boolean",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "conditional"
+    },
+    {
+      "order": 170,
+      "id": "operations.backup.approach",
+      "path": "operations.backup.approach",
+      "step": "operations",
+      "group": "Backup",
+      "label": "Backup approach",
+      "owner": "operations",
+      "kind": "select",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies",
+      "options": [
+        {
+          "value": "host",
+          "label": "Host level"
+        },
+        {
+          "value": "guest",
+          "label": "Inside the guest"
+        },
+        {
+          "value": "both",
+          "label": "Both"
+        }
+      ]
+    },
+    {
+      "order": 171,
+      "id": "operations.backup.solution",
+      "path": "operations.backup.solution",
+      "step": "operations",
+      "group": "Backup",
+      "label": "Backup product",
+      "owner": "operations",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies"
+    },
+    {
+      "order": 172,
+      "id": "operations.disaster_recovery.method",
+      "path": "operations.disaster_recovery.method",
+      "step": "operations",
+      "group": "Disaster recovery",
+      "label": "How are VMs protected from a site failure?",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/manage/azure-site-recovery",
+      "owner": "operations",
+      "kind": "select",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "conditional",
+      "options": [
+        {
+          "value": "none",
+          "label": "Not protected"
+        },
+        {
+          "value": "asr",
+          "label": "Azure Site Recovery"
+        },
+        {
+          "value": "hyper_v_replica",
+          "label": "Hyper-V Replica"
+        }
+      ]
+    },
+    {
+      "order": 173,
+      "id": "operations.disaster_recovery.recovery_vault",
+      "path": "operations.disaster_recovery.recovery_vault",
+      "step": "operations",
+      "group": "Disaster recovery",
+      "label": "Recovery Services vault",
+      "owner": "operations",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies"
+    },
+    {
+      "order": 174,
+      "id": "operations.disaster_recovery.target_rpo_minutes",
+      "path": "operations.disaster_recovery.target_rpo_minutes",
+      "step": "operations",
+      "group": "Disaster recovery",
+      "label": "Recovery point objective (minutes)",
+      "owner": "operations",
+      "kind": "number",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional"
+    },
+    {
+      "order": 175,
+      "id": "operations.disaster_recovery.target_rto_minutes",
+      "path": "operations.disaster_recovery.target_rto_minutes",
+      "step": "operations",
+      "group": "Disaster recovery",
+      "label": "Recovery time objective (minutes)",
+      "owner": "operations",
+      "kind": "number",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional"
+    },
+    {
+      "order": 176,
+      "id": "operations.licensing.azure_hybrid_benefit",
+      "path": "operations.licensing.azure_hybrid_benefit",
+      "step": "operations",
+      "group": "Licensing",
+      "label": "Use Azure Hybrid Benefit?",
+      "owner": "architect",
+      "kind": "boolean",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "conditional"
+    },
+    {
+      "order": 177,
+      "id": "network_devices",
+      "path": "network_devices",
+      "step": "devices",
+      "group": "Network devices",
+      "label": "Switches, firewalls and console servers",
+      "help": "For the switch configuration and the readiness checks. Credentials are Key Vault references.",
+      "owner": "network",
+      "kind": "table",
+      "collected": "manual",
+      "applies_conditionally": false,
+      "required": "conditional",
+      "columns": [
+        {
+          "key": "hostname",
+          "label": "Host name",
+          "kind": "text",
+          "required": true
+        },
+        {
+          "key": "type",
+          "label": "Type",
+          "kind": "select",
+          "required": true,
+          "options": [
+            {
+              "value": "switch",
+              "label": "switch"
+            },
+            {
+              "value": "firewall",
+              "label": "firewall"
+            },
+            {
+              "value": "router",
+              "label": "router"
+            },
+            {
+              "value": "console_server",
+              "label": "console server"
+            },
+            {
+              "value": "load_balancer",
+              "label": "load balancer"
+            }
+          ]
+        },
+        {
+          "key": "role",
+          "label": "Role",
+          "kind": "select",
+          "options": [
+            {
+              "value": "primary",
+              "label": "primary"
+            },
+            {
+              "value": "secondary",
+              "label": "secondary"
+            },
+            {
+              "value": "standalone",
+              "label": "standalone"
+            }
+          ]
+        },
+        {
+          "key": "vendor",
+          "label": "Vendor",
+          "kind": "text"
+        },
+        {
+          "key": "model",
+          "label": "Model",
+          "kind": "text"
+        }
+      ]
+    },
+    {
+      "order": 178,
+      "id": "landing_zone.subscriptions",
+      "path": "landing_zone.subscriptions",
+      "step": "landing-zone",
+      "group": "Subscriptions",
+      "label": "Subscriptions by role",
+      "owner": "azure",
+      "kind": "table",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional",
+      "columns": [
+        {
+          "key": "name",
+          "label": "Name",
+          "kind": "text",
+          "required": true
+        },
+        {
+          "key": "id",
+          "label": "Subscription ID",
+          "kind": "guid"
+        },
+        {
+          "key": "role",
+          "label": "Role",
+          "kind": "select",
+          "required": true,
+          "options": [
+            {
+              "value": "connectivity",
+              "label": "connectivity"
+            },
+            {
+              "value": "identity",
+              "label": "identity"
+            },
+            {
+              "value": "management",
+              "label": "management"
+            },
+            {
+              "value": "security",
+              "label": "security"
+            },
+            {
+              "value": "devops",
+              "label": "devops"
+            },
+            {
+              "value": "workload",
+              "label": "workload"
+            },
+            {
+              "value": "azure_local",
+              "label": "azure local"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "order": 179,
+      "id": "landing_zone.resource_groups",
+      "path": "landing_zone.resource_groups",
+      "step": "landing-zone",
+      "group": "Resource groups",
+      "label": "Resource groups",
+      "owner": "azure",
+      "kind": "table",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional",
+      "columns": [
+        {
+          "key": "name",
+          "label": "Name",
+          "kind": "text",
+          "required": true
+        },
+        {
+          "key": "subscription",
+          "label": "Subscription",
+          "kind": "text"
+        },
+        {
+          "key": "location",
+          "label": "Region",
+          "kind": "text"
+        },
+        {
+          "key": "purpose",
+          "label": "Purpose",
+          "kind": "text"
+        }
+      ]
+    },
+    {
+      "order": 180,
+      "id": "landing_zone.networks",
+      "path": "landing_zone.networks",
+      "step": "landing-zone",
+      "group": "Networks",
+      "label": "Azure virtual networks",
+      "owner": "network",
+      "kind": "table",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional",
+      "columns": [
+        {
+          "key": "name",
+          "label": "Name",
+          "kind": "text",
+          "required": true
+        },
+        {
+          "key": "address_space",
+          "label": "Address space (CIDR, comma separated)",
+          "kind": "list",
+          "required": true
+        },
+        {
+          "key": "role",
+          "label": "Role",
+          "kind": "select",
+          "options": [
+            {
+              "value": "hub",
+              "label": "Hub"
+            },
+            {
+              "value": "spoke",
+              "label": "Spoke"
+            }
+          ]
+        },
+        {
+          "key": "resource_group",
+          "label": "Resource group",
+          "kind": "text"
+        }
+      ]
+    },
+    {
+      "order": 181,
+      "id": "landing_zone.virtual_machines",
+      "path": "landing_zone.virtual_machines",
+      "step": "landing-zone",
+      "group": "Management VMs",
+      "label": "Domain controllers, jump box, WAC, syslog",
+      "owner": "azure",
+      "kind": "table",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional",
+      "columns": [
+        {
+          "key": "name",
+          "label": "Name",
+          "kind": "text",
+          "required": true
+        },
+        {
+          "key": "role",
+          "label": "Role",
+          "kind": "select",
+          "required": true,
+          "options": [
+            {
+              "value": "domain_controller",
+              "label": "domain controller"
+            },
+            {
+              "value": "jumpbox",
+              "label": "jumpbox"
+            },
+            {
+              "value": "windows_admin_center",
+              "label": "windows admin center"
+            },
+            {
+              "value": "syslog",
+              "label": "syslog"
+            },
+            {
+              "value": "management",
+              "label": "management"
+            },
+            {
+              "value": "other",
+              "label": "other"
+            }
+          ]
+        },
+        {
+          "key": "private_ip",
+          "label": "Address",
+          "kind": "ipv4"
+        },
+        {
+          "key": "size",
+          "label": "Size",
+          "kind": "text"
+        }
+      ]
+    },
+    {
+      "order": 182,
+      "id": "landing_zone.log_analytics.name",
+      "path": "landing_zone.log_analytics.name",
+      "step": "landing-zone",
+      "group": "Log Analytics",
+      "label": "Log Analytics workspace",
+      "owner": "operations",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional"
+    },
+    {
+      "order": 183,
+      "id": "devops.platform",
+      "path": "devops.platform",
+      "step": "devops",
+      "group": "Pipelines",
+      "label": "Pipeline platform",
+      "owner": "operations",
+      "kind": "choice",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies",
+      "options": [
+        {
+          "value": "github",
+          "label": "GitHub Actions"
+        },
+        {
+          "value": "gitlab",
+          "label": "GitLab CI"
+        },
+        {
+          "value": "azure_devops",
+          "label": "Azure DevOps"
+        }
+      ]
+    },
+    {
+      "order": 184,
+      "id": "devops.organization",
+      "path": "devops.organization",
+      "step": "devops",
+      "group": "Pipelines",
+      "label": "Organization or group",
+      "owner": "operations",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional"
+    },
+    {
+      "order": 185,
+      "id": "devops.runner.name",
+      "path": "devops.runner.name",
+      "step": "devops",
+      "group": "Runner",
+      "label": "Runner name",
+      "owner": "operations",
+      "kind": "text",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional"
+    },
+    {
+      "order": 186,
+      "id": "devops.runner.type",
+      "path": "devops.runner.type",
+      "step": "devops",
+      "group": "Runner",
+      "label": "Runner type",
+      "owner": "operations",
+      "kind": "select",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "when_applies",
+      "options": [
+        {
+          "value": "vm",
+          "label": "Virtual machine"
+        },
+        {
+          "value": "container_app",
+          "label": "Container app"
+        },
+        {
+          "value": "existing",
+          "label": "An existing runner"
+        }
+      ]
+    }
+  ]
+}

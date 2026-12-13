@@ -61,6 +61,19 @@ export function coverage() {
   };
 }
 
+// What the site assessment records that the schema has no key for (issue 28). Trailwright does not invent keys: each item waits for a key in the
+// toolkit's master registry. found is a pattern over the schema's key paths; when a key that matches appears, the item is no longer missing
+// and a test fails until the question is added and the item is removed here.
+export type MissingKey = { item: string; found: RegExp; needs: string };
+export const needsToolkitKey: MissingKey[] = [
+  { item: 'Switch speed, as found (per switch and per port)', found: /^network_devices\[\].*speed/, needs: 'network_devices[] speed, and a speed for each of ports.node_ports, uplinks and peer_link' },
+  { item: 'RDMA, DCB, PFC and ETS settings of the switch', found: /^network_devices\[\].*(rdma|dcb|pfc|ets|qos)/i, needs: 'network_devices[] keys for the RDMA mode the switch expects (iWARP or RoCE), DCB, PFC priority and ETS bandwidth shares (the host side has nodes[].network_adapters[].rdma and the intent QoS overrides)' },
+  { item: 'LACP or port channel on a switch port', found: /lacp|port_channel|link_aggregation/i, needs: 'a port mode on network_devices[].ports (node ports use no LACP; uplinks and the peer link can)' },
+  { item: 'Firewall endpoint status (required Azure endpoints reachable or blocked)', found: /^network_devices\[\].*(endpoint|rule|allow)/i, needs: 'a list of endpoint checks (endpoint, port, result) on network_devices[] or networking.outbound' },
+  { item: 'NTP and DNS reachability results (the outcome of the test, not the servers)', found: /^(networking|identity|site)\..*(reachab|probe|ntp_check|dns_check)/i, needs: 'a result for each of networking.ntp_servers and networking.management.dns_servers: tested from, when, answered or not' },
+  { item: 'DNS zones of the Active Directory domain, as found', found: /^identity\.active_directory\..*(dns_zone|zones)/i, needs: 'identity.active_directory.dns_zones[] (the zone is only asked for local identity: identity.local_identity.dns_zone)' },
+];
+
 export function buildCoverageDoc(): string {
   const c = coverage();
   const lines = [
@@ -77,6 +90,12 @@ export function buildCoverageDoc(): string {
     '## Registry keys with no question',
     '',
     ...(c.uncovered.length ? c.uncovered.map((k) => `- \`${k}\``) : ['None.']),
+    '',
+    '## Site-readiness items that need a toolkit key',
+    '',
+    'The planning site assessment records these, and the schema has no key to write them to. Trailwright does not invent keys: each item waits for a key in the toolkit master registry (issue 28). A test fails when the schema gains a matching key.',
+    '',
+    ...needsToolkitKey.map((m) => `- ${m.item}. Needs: ${m.needs}.`),
     '',
   ];
   return lines.join('\n');

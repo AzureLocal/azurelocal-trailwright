@@ -21,6 +21,9 @@ const parseMap = (s: string): Record<string, string> | undefined => {
     .map(([k, ...rest]) => [k.trim(), rest.join('=').trim()] as const);
   return entries.length ? Object.fromEntries(entries) : undefined;
 };
+// A column key can be a path into the row ('ha.enabled', 'ports.uplinks'); an emptied cell leaves no key behind.
+const setCell = (row: Record<string, unknown>, key: string, v: unknown): Record<string, unknown> =>
+  v === undefined || v === '' || (Array.isArray(v) && v.length === 0) ? unsetAt(row, key) : setAt(row, key, v);
 const idOf = (path: string): string => `q-${path.replace(/[^A-Za-z0-9]+/g, '-')}`;
 const show = (v: OptionValue | unknown): string => (typeof v === 'boolean' ? (v ? 'yes' : 'no') : String(v));
 
@@ -83,7 +86,7 @@ const Answer: FC<{ asked: AskedQuestion; draft: Draft; stored: Draft; set: (path
             {columns.map((c) => (
               <label key={c.key} className="flex min-w-32 flex-1 flex-col text-xs text-gray-600">
                 {c.label}
-                <Cell id={`${id}-${r}-${c.key}`} column={c} value={row[c.key]} onChange={(v) => setRows(rows.map((x, i) => (i === r ? { ...x, [c.key]: v } : x)))} />
+                <Cell id={`${id}-${r}-${c.key}`} column={c} value={getAt(row, c.key)} onChange={(v) => setRows(rows.map((x, i) => (i === r ? setCell(x, c.key, v) : x)))} />
               </label>
             ))}
             <button type="button" className="action-secondary" onClick={() => setRows(rows.filter((_, i) => i !== r))}>

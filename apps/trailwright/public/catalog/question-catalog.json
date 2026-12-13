@@ -1106,17 +1106,17 @@
       "required": "conditional",
       "options": [
         {
-          "value": "vendor",
-          "label": "Decided by the vendor (default): the automation's vendor catalog says",
-          "description": "Required for a vendor whose package is a manual download (Dell, HPE, DataON); not required for a vendor whose cluster downloads it (Lenovo Premier)."
-        },
-        {
           "value": "required",
           "label": "Required: the package is on a share"
         },
         {
           "value": "not_applicable",
           "label": "Not applicable (give the reason)"
+        },
+        {
+          "value": "vendor",
+          "label": "Decided by the vendor (default): the automation's vendor catalog says",
+          "description": "Required for a vendor whose package is a manual download (Dell, HPE, DataON); not required for a vendor whose cluster downloads it (Lenovo Premier)."
         }
       ]
     },
@@ -1220,16 +1220,16 @@
       "required": "conditional",
       "options": [
         {
-          "value": "skip",
-          "label": "No (default)"
-        },
-        {
           "value": "winrm_copy",
           "label": "Yes: copy it to the machines over WinRM"
         },
         {
           "value": "node_pull",
           "label": "Yes: each machine pulls it from a read-only location"
+        },
+        {
+          "value": "skip",
+          "label": "No (default)"
         }
       ]
     },
@@ -1411,6 +1411,14 @@
             {
               "value": "nested_two_way",
               "label": "Nested two-way mirror"
+            },
+            {
+              "value": "mirror_accelerated_parity",
+              "label": "Mirror accelerated parity"
+            },
+            {
+              "value": "nested_mirror_accelerated_parity",
+              "label": "Nested mirror accelerated parity"
             }
           ]
         }
@@ -1651,6 +1659,51 @@
     },
     {
       "order": 84,
+      "id": "nodes.san.hbas",
+      "path": "nodes[].san.hbas",
+      "step": "storage",
+      "group": "SAN array",
+      "label": "Host bus adapters",
+      "help": "The Fibre Channel or iSCSI offload adapters of the machine, as found. The ports (WWPNs) and their fabrics are what hardware discovery reads.",
+      "learn_url": "https://learn.microsoft.com/azure/azure-local/plan/fiber-channel-no-backup-disaggregated-pattern",
+      "owner": "datacenter",
+      "kind": "table",
+      "per_node": true,
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional",
+      "columns": [
+        {
+          "key": "slot",
+          "label": "Slot",
+          "kind": "text",
+          "required": true
+        },
+        {
+          "key": "type",
+          "label": "Type",
+          "kind": "select",
+          "required": true,
+          "options": [
+            {
+              "value": "fibre_channel",
+              "label": "Fibre channel"
+            },
+            {
+              "value": "iscsi_offload",
+              "label": "Iscsi offload"
+            }
+          ]
+        },
+        {
+          "key": "model",
+          "label": "Model",
+          "kind": "text"
+        }
+      ]
+    },
+    {
+      "order": 85,
       "id": "nodes.san.initiator_iqn",
       "path": "nodes[].san.initiator_iqn",
       "step": "storage",
@@ -1666,7 +1719,7 @@
       "required": "conditional"
     },
     {
-      "order": 85,
+      "order": 86,
       "id": "networking.management.subnet",
       "path": "networking.management.subnet",
       "step": "network",
@@ -1681,7 +1734,7 @@
       "required": "when_applies"
     },
     {
-      "order": 86,
+      "order": 87,
       "id": "networking.management.gateway",
       "path": "networking.management.gateway",
       "step": "network",
@@ -1696,7 +1749,7 @@
       "required": "when_applies"
     },
     {
-      "order": 87,
+      "order": 88,
       "id": "networking.management.vlan_id",
       "path": "networking.management.vlan_id",
       "step": "network",
@@ -1711,13 +1764,13 @@
       "required": "conditional"
     },
     {
-      "order": 88,
+      "order": 89,
       "id": "networking.management.dns_servers",
       "path": "networking.management.dns_servers",
       "step": "network",
       "group": "Management network",
       "label": "DNS servers",
-      "help": "They must resolve your on-premises domains and the Azure endpoints, and at least one must run outside the cluster. They can’t change after deployment.",
+      "help": "They must resolve your on-premises domains and the Azure endpoints, and at least one must run outside the cluster. Each must answer on port 53 from the management network; Trailwright records the servers, not the result of the test. They can’t change after deployment.",
       "learn_url": "https://learn.microsoft.com/azure/azure-local/plan/cloud-deployment-network-considerations#decision-8-determine-management-ips-and-infrastructure-network",
       "owner": "network",
       "kind": "ipv4-list",
@@ -1726,7 +1779,7 @@
       "required": "when_applies"
     },
     {
-      "order": 89,
+      "order": 90,
       "id": "networking.management.ip_assignment",
       "path": "networking.management.ip_assignment",
       "step": "network",
@@ -1758,7 +1811,7 @@
       ]
     },
     {
-      "order": 90,
+      "order": 91,
       "id": "networking.management.provisioning_network",
       "path": "networking.management.provisioning_network",
       "step": "network",
@@ -1782,7 +1835,7 @@
       ]
     },
     {
-      "order": 91,
+      "order": 92,
       "id": "networking.management.provisioning_dhcp_range.start",
       "path": "networking.management.provisioning_dhcp_range.start",
       "step": "network",
@@ -1796,7 +1849,7 @@
       "required": "conditional"
     },
     {
-      "order": 92,
+      "order": 93,
       "id": "networking.management.provisioning_dhcp_range.end",
       "path": "networking.management.provisioning_dhcp_range.end",
       "step": "network",
@@ -1810,7 +1863,7 @@
       "required": "conditional"
     },
     {
-      "order": 93,
+      "order": 94,
       "id": "networking.management.use_dhcp",
       "path": "networking.management.use_dhcp",
       "step": "network",
@@ -1825,7 +1878,7 @@
       "required": "conditional"
     },
     {
-      "order": 94,
+      "order": 95,
       "id": "networking.management.infrastructure_pool.start",
       "path": "networking.management.infrastructure_pool.start",
       "step": "network",
@@ -1840,7 +1893,7 @@
       "required": "conditional"
     },
     {
-      "order": 95,
+      "order": 96,
       "id": "networking.management.infrastructure_pool.end",
       "path": "networking.management.infrastructure_pool.end",
       "step": "network",
@@ -1854,13 +1907,13 @@
       "required": "conditional"
     },
     {
-      "order": 96,
+      "order": 97,
       "id": "networking.ntp_servers",
       "path": "networking.ntp_servers",
       "step": "network",
       "group": "Time",
       "label": "Time servers",
-      "help": "Host names or addresses. Every machine syncs to them; with Active Directory, usually the domain controllers.",
+      "help": "Host names or addresses. Every machine syncs to them; with Active Directory, usually the domain controllers. Each must answer on UDP 123 from the management network; Trailwright records the servers, not the result of the test.",
       "owner": "network",
       "kind": "list",
       "collected": "manual",
@@ -1868,7 +1921,7 @@
       "required": "conditional"
     },
     {
-      "order": 97,
+      "order": 98,
       "id": "networking.intents",
       "path": "networking.intents",
       "step": "network",
@@ -1883,7 +1936,7 @@
       "required": "when_applies"
     },
     {
-      "order": 98,
+      "order": 99,
       "id": "networking.storage.switchless_links",
       "path": "networking.storage.switchless_links",
       "step": "network",
@@ -1898,17 +1951,17 @@
       "required": "when_applies",
       "options": [
         {
-          "value": "dual",
-          "label": "Two links (recommended)"
-        },
-        {
           "value": "single",
           "label": "One link"
+        },
+        {
+          "value": "dual",
+          "label": "Two links (recommended)"
         }
       ]
     },
     {
-      "order": 99,
+      "order": 100,
       "id": "networking.storage.tor_switches",
       "path": "networking.storage.tor_switches",
       "step": "network",
@@ -1931,7 +1984,7 @@
       ]
     },
     {
-      "order": 100,
+      "order": 101,
       "id": "networking.storage.layout",
       "path": "networking.storage.layout",
       "step": "network",
@@ -1955,7 +2008,7 @@
       ]
     },
     {
-      "order": 101,
+      "order": 102,
       "id": "networking.storage.auto_ip",
       "path": "networking.storage.auto_ip",
       "step": "network",
@@ -1970,7 +2023,7 @@
       "required": "conditional"
     },
     {
-      "order": 102,
+      "order": 103,
       "id": "networking.storage.networks",
       "path": "networking.storage.networks",
       "step": "network",
@@ -2009,7 +2062,7 @@
       ]
     },
     {
-      "order": 103,
+      "order": 104,
       "id": "networking.cluster_networks",
       "path": "networking.cluster_networks",
       "step": "network",
@@ -2050,7 +2103,7 @@
       ]
     },
     {
-      "order": 104,
+      "order": 105,
       "id": "networking.oob.subnet",
       "path": "networking.oob.subnet",
       "step": "network",
@@ -2063,7 +2116,7 @@
       "required": "conditional"
     },
     {
-      "order": 105,
+      "order": 106,
       "id": "networking.oob.gateway",
       "path": "networking.oob.gateway",
       "step": "network",
@@ -2076,7 +2129,7 @@
       "required": "conditional"
     },
     {
-      "order": 106,
+      "order": 107,
       "id": "networking.vlans",
       "path": "networking.vlans",
       "step": "network",
@@ -2114,7 +2167,7 @@
       ]
     },
     {
-      "order": 107,
+      "order": 108,
       "id": "networking.logical_networks",
       "path": "networking.logical_networks",
       "step": "network",
@@ -2152,7 +2205,7 @@
       ]
     },
     {
-      "order": 108,
+      "order": 109,
       "id": "identity.local_admin.username",
       "path": "identity.local_admin.username",
       "step": "identity",
@@ -2167,7 +2220,7 @@
       "required": "when_applies"
     },
     {
-      "order": 109,
+      "order": 110,
       "id": "identity.local_admin.password",
       "path": "identity.local_admin.password",
       "step": "identity",
@@ -2181,7 +2234,7 @@
       "required": "when_applies"
     },
     {
-      "order": 110,
+      "order": 111,
       "id": "identity.active_directory.domain_fqdn",
       "path": "identity.active_directory.domain_fqdn",
       "step": "identity",
@@ -2196,7 +2249,7 @@
       "required": "when_applies"
     },
     {
-      "order": 111,
+      "order": 112,
       "id": "identity.active_directory.netbios_name",
       "path": "identity.active_directory.netbios_name",
       "step": "identity",
@@ -2209,7 +2262,7 @@
       "required": "conditional"
     },
     {
-      "order": 112,
+      "order": 113,
       "id": "identity.active_directory.ou_path",
       "path": "identity.active_directory.ou_path",
       "step": "identity",
@@ -2224,7 +2277,7 @@
       "required": "when_applies"
     },
     {
-      "order": 113,
+      "order": 114,
       "id": "identity.active_directory.lcm_user.username",
       "path": "identity.active_directory.lcm_user.username",
       "step": "identity",
@@ -2239,7 +2292,7 @@
       "required": "when_applies"
     },
     {
-      "order": 114,
+      "order": 115,
       "id": "identity.active_directory.lcm_user.password",
       "path": "identity.active_directory.lcm_user.password",
       "step": "identity",
@@ -2253,7 +2306,7 @@
       "required": "when_applies"
     },
     {
-      "order": 115,
+      "order": 116,
       "id": "identity.active_directory.domain_controllers",
       "path": "identity.active_directory.domain_controllers",
       "step": "identity",
@@ -2267,7 +2320,7 @@
       "required": "conditional"
     },
     {
-      "order": 116,
+      "order": 117,
       "id": "identity.active_directory.security_groups",
       "path": "identity.active_directory.security_groups",
       "step": "identity",
@@ -2293,7 +2346,69 @@
       ]
     },
     {
-      "order": 117,
+      "order": 118,
+      "id": "identity.active_directory.forest_functional_level",
+      "path": "identity.active_directory.forest_functional_level",
+      "step": "identity",
+      "group": "Site readiness",
+      "label": "Forest functional level",
+      "help": "WinThreshold is the Windows Server 2016 level, the lowest a new forest may have. Windows Server 2025 needs every domain controller on Windows Server 2025.",
+      "owner": "identity",
+      "kind": "select",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional",
+      "options": [
+        {
+          "value": "WinThreshold",
+          "label": "Windows Server 2016 (WinThreshold)"
+        },
+        {
+          "value": "Win2025",
+          "label": "Windows Server 2025 (Win2025)"
+        }
+      ]
+    },
+    {
+      "order": 119,
+      "id": "identity.active_directory.domain_functional_level",
+      "path": "identity.active_directory.domain_functional_level",
+      "step": "identity",
+      "group": "Site readiness",
+      "label": "Domain functional level",
+      "help": "May be higher than the forest functional level, never lower.",
+      "owner": "identity",
+      "kind": "select",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional",
+      "options": [
+        {
+          "value": "WinThreshold",
+          "label": "Windows Server 2016 (WinThreshold)"
+        },
+        {
+          "value": "Win2025",
+          "label": "Windows Server 2025 (Win2025)"
+        }
+      ]
+    },
+    {
+      "order": 120,
+      "id": "identity.active_directory.dns_forwarders",
+      "path": "identity.active_directory.dns_forwarders",
+      "step": "identity",
+      "group": "Site readiness",
+      "label": "DNS forwarders of the domain controllers",
+      "help": "The servers the domain controllers ask for names outside the domain. Empty keeps the root hints, or Azure DNS for a domain controller that runs in Azure.",
+      "owner": "network",
+      "kind": "ipv4-list",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional"
+    },
+    {
+      "order": 121,
       "id": "identity.local_identity.dns_server_config",
       "path": "identity.local_identity.dns_server_config",
       "step": "identity",
@@ -2319,12 +2434,13 @@
       ]
     },
     {
-      "order": 118,
+      "order": 122,
       "id": "identity.local_identity.dns_zone",
       "path": "identity.local_identity.dns_zone",
       "step": "identity",
       "group": "Local identity",
       "label": "DNS zone",
+      "help": "The zone the instance resolves, for example azl.example.com. Its name servers must be reachable from the management network.",
       "owner": "network",
       "kind": "text",
       "collected": "manual",
@@ -2332,7 +2448,7 @@
       "required": "when_applies"
     },
     {
-      "order": 119,
+      "order": 123,
       "id": "identity.local_identity.dns_forwarders",
       "path": "identity.local_identity.dns_forwarders",
       "step": "identity",
@@ -2345,7 +2461,7 @@
       "required": "when_applies"
     },
     {
-      "order": 120,
+      "order": 124,
       "id": "identity.entra.groups",
       "path": "identity.entra.groups",
       "step": "identity",
@@ -2377,7 +2493,7 @@
       ]
     },
     {
-      "order": 121,
+      "order": 125,
       "id": "cluster.name",
       "path": "cluster.name",
       "step": "cluster",
@@ -2391,7 +2507,7 @@
       "required": "when_applies"
     },
     {
-      "order": 122,
+      "order": 126,
       "id": "cluster.naming_prefix",
       "path": "cluster.naming_prefix",
       "step": "cluster",
@@ -2404,7 +2520,7 @@
       "required": "conditional"
     },
     {
-      "order": 123,
+      "order": 127,
       "id": "cluster.witness.type",
       "path": "cluster.witness.type",
       "step": "cluster",
@@ -2433,7 +2549,7 @@
       ]
     },
     {
-      "order": 124,
+      "order": 128,
       "id": "cluster.witness.storage_account",
       "path": "cluster.witness.storage_account",
       "step": "cluster",
@@ -2447,7 +2563,7 @@
       "required": "when_applies"
     },
     {
-      "order": 125,
+      "order": 129,
       "id": "cluster.witness.path",
       "path": "cluster.witness.path",
       "step": "cluster",
@@ -2461,7 +2577,7 @@
       "required": "when_applies"
     },
     {
-      "order": 126,
+      "order": 130,
       "id": "cluster.key_vault.name",
       "path": "cluster.key_vault.name",
       "step": "cluster",
@@ -2476,7 +2592,7 @@
       "required": "when_applies"
     },
     {
-      "order": 127,
+      "order": 131,
       "id": "cluster.key_vault.create_new",
       "path": "cluster.key_vault.create_new",
       "step": "cluster",
@@ -2489,7 +2605,7 @@
       "required": "conditional"
     },
     {
-      "order": 128,
+      "order": 132,
       "id": "cluster.diagnostics.storage_account",
       "path": "cluster.diagnostics.storage_account",
       "step": "cluster",
@@ -2502,7 +2618,7 @@
       "required": "conditional"
     },
     {
-      "order": 129,
+      "order": 133,
       "id": "cluster.deployment_mode",
       "path": "cluster.deployment_mode",
       "step": "cluster",
@@ -2525,7 +2641,7 @@
       ]
     },
     {
-      "order": 130,
+      "order": 134,
       "id": "deployment.events_directory",
       "path": "deployment.events_directory",
       "step": "cluster",
@@ -2539,7 +2655,7 @@
       "required": "conditional"
     },
     {
-      "order": 131,
+      "order": 135,
       "id": "networking.outbound.proxy.url",
       "path": "networking.outbound.proxy.url",
       "step": "outbound",
@@ -2553,7 +2669,7 @@
       "required": "when_applies"
     },
     {
-      "order": 132,
+      "order": 136,
       "id": "networking.outbound.proxy.bypass",
       "path": "networking.outbound.proxy.bypass",
       "step": "outbound",
@@ -2567,7 +2683,7 @@
       "required": "conditional"
     },
     {
-      "order": 133,
+      "order": 137,
       "id": "networking.outbound.arc_gateway.name",
       "path": "networking.outbound.arc_gateway.name",
       "step": "outbound",
@@ -2582,7 +2698,7 @@
       "required": "when_applies"
     },
     {
-      "order": 134,
+      "order": 138,
       "id": "networking.outbound.private_path.transport",
       "path": "networking.outbound.private_path.transport",
       "step": "outbound",
@@ -2606,7 +2722,7 @@
       ]
     },
     {
-      "order": 135,
+      "order": 139,
       "id": "networking.outbound.private_path.virtual_network",
       "path": "networking.outbound.private_path.virtual_network",
       "step": "outbound",
@@ -2619,7 +2735,7 @@
       "required": "when_applies"
     },
     {
-      "order": 136,
+      "order": 140,
       "id": "networking.outbound.private_path.firewall_private_ip",
       "path": "networking.outbound.private_path.firewall_private_ip",
       "step": "outbound",
@@ -2632,7 +2748,7 @@
       "required": "when_applies"
     },
     {
-      "order": 137,
+      "order": 141,
       "id": "networking.outbound.private_path.firewall_port",
       "path": "networking.outbound.private_path.firewall_port",
       "step": "outbound",
@@ -2645,7 +2761,7 @@
       "required": "when_applies"
     },
     {
-      "order": 138,
+      "order": 142,
       "id": "provisioning.os_version",
       "path": "provisioning.os_version",
       "step": "provisioning",
@@ -2659,7 +2775,7 @@
       "required": "when_applies"
     },
     {
-      "order": 139,
+      "order": 143,
       "id": "provisioning.iso.image_source",
       "path": "provisioning.iso.image_source",
       "step": "provisioning",
@@ -2682,7 +2798,7 @@
       ]
     },
     {
-      "order": 140,
+      "order": 144,
       "id": "provisioning.simplified.site_name",
       "path": "provisioning.simplified.site_name",
       "step": "provisioning",
@@ -2696,7 +2812,7 @@
       "required": "when_applies"
     },
     {
-      "order": 141,
+      "order": 145,
       "id": "provisioning.simplified.maintenance_iso",
       "path": "provisioning.simplified.maintenance_iso",
       "step": "provisioning",
@@ -2710,7 +2826,7 @@
       "required": "when_applies"
     },
     {
-      "order": 142,
+      "order": 146,
       "id": "provisioning.simplified.admin.username",
       "path": "provisioning.simplified.admin.username",
       "step": "provisioning",
@@ -2723,7 +2839,7 @@
       "required": "when_applies"
     },
     {
-      "order": 143,
+      "order": 147,
       "id": "provisioning.simplified.admin.password",
       "path": "provisioning.simplified.admin.password",
       "step": "provisioning",
@@ -2737,7 +2853,7 @@
       "required": "when_applies"
     },
     {
-      "order": 144,
+      "order": 148,
       "id": "provisioning.simplified.media_share.name",
       "path": "provisioning.simplified.media_share.name",
       "step": "provisioning",
@@ -2751,7 +2867,7 @@
       "required": "when_applies"
     },
     {
-      "order": 145,
+      "order": 149,
       "id": "provisioning.simplified.media_share.host",
       "path": "provisioning.simplified.media_share.host",
       "step": "provisioning",
@@ -2765,7 +2881,7 @@
       "required": "conditional"
     },
     {
-      "order": 146,
+      "order": 150,
       "id": "provisioning.simplified.media_share.host_adapter",
       "path": "provisioning.simplified.media_share.host_adapter",
       "step": "provisioning",
@@ -2778,7 +2894,7 @@
       "required": "conditional"
     },
     {
-      "order": 147,
+      "order": 151,
       "id": "security.level",
       "path": "security.level",
       "step": "security",
@@ -2804,7 +2920,7 @@
       ]
     },
     {
-      "order": 148,
+      "order": 152,
       "id": "security.drift_control",
       "path": "security.drift_control",
       "step": "security",
@@ -2818,7 +2934,7 @@
       "required": "conditional"
     },
     {
-      "order": 149,
+      "order": 153,
       "id": "security.credential_guard",
       "path": "security.credential_guard",
       "step": "security",
@@ -2832,7 +2948,7 @@
       "required": "conditional"
     },
     {
-      "order": 150,
+      "order": 154,
       "id": "security.smb_signing",
       "path": "security.smb_signing",
       "step": "security",
@@ -2846,7 +2962,7 @@
       "required": "conditional"
     },
     {
-      "order": 151,
+      "order": 155,
       "id": "security.smb_cluster_encryption",
       "path": "security.smb_cluster_encryption",
       "step": "security",
@@ -2860,7 +2976,7 @@
       "required": "conditional"
     },
     {
-      "order": 152,
+      "order": 156,
       "id": "security.bitlocker_boot_volume",
       "path": "security.bitlocker_boot_volume",
       "step": "security",
@@ -2874,7 +2990,7 @@
       "required": "conditional"
     },
     {
-      "order": 153,
+      "order": 157,
       "id": "security.bitlocker_data_volumes",
       "path": "security.bitlocker_data_volumes",
       "step": "security",
@@ -2888,7 +3004,7 @@
       "required": "conditional"
     },
     {
-      "order": 154,
+      "order": 158,
       "id": "security.wdac",
       "path": "security.wdac",
       "step": "security",
@@ -2902,7 +3018,7 @@
       "required": "conditional"
     },
     {
-      "order": 155,
+      "order": 159,
       "id": "disconnected.role",
       "path": "disconnected.role",
       "step": "disconnected",
@@ -2928,7 +3044,7 @@
       ]
     },
     {
-      "order": 156,
+      "order": 160,
       "id": "disconnected.domain_suffix",
       "path": "disconnected.domain_suffix",
       "step": "disconnected",
@@ -2941,7 +3057,7 @@
       "required": "when_applies"
     },
     {
-      "order": 157,
+      "order": 161,
       "id": "disconnected.ingress.ip_address",
       "path": "disconnected.ingress.ip_address",
       "step": "disconnected",
@@ -2954,7 +3070,7 @@
       "required": "when_applies"
     },
     {
-      "order": 158,
+      "order": 162,
       "id": "disconnected.management.ip_address",
       "path": "disconnected.management.ip_address",
       "step": "disconnected",
@@ -2967,7 +3083,7 @@
       "required": "when_applies"
     },
     {
-      "order": 159,
+      "order": 163,
       "id": "disconnected.dns_server",
       "path": "disconnected.dns_server",
       "step": "disconnected",
@@ -2980,7 +3096,7 @@
       "required": "when_applies"
     },
     {
-      "order": 160,
+      "order": 164,
       "id": "disconnected.identity.authority",
       "path": "disconnected.identity.authority",
       "step": "disconnected",
@@ -2994,7 +3110,7 @@
       "required": "when_applies"
     },
     {
-      "order": 161,
+      "order": 165,
       "id": "disconnected.identity.ldap_server",
       "path": "disconnected.identity.ldap_server",
       "step": "disconnected",
@@ -3007,7 +3123,7 @@
       "required": "when_applies"
     },
     {
-      "order": 162,
+      "order": 166,
       "id": "disconnected.internal_ca",
       "path": "disconnected.internal_ca",
       "step": "disconnected",
@@ -3020,7 +3136,7 @@
       "required": "conditional"
     },
     {
-      "order": 163,
+      "order": 167,
       "id": "sdn.enabled",
       "path": "sdn.enabled",
       "step": "operations",
@@ -3035,7 +3151,7 @@
       "required": "conditional"
     },
     {
-      "order": 164,
+      "order": 168,
       "id": "operations.update_method",
       "path": "operations.update_method",
       "step": "operations",
@@ -3058,7 +3174,7 @@
       ]
     },
     {
-      "order": 165,
+      "order": 169,
       "id": "operations.monitoring.enabled",
       "path": "operations.monitoring.enabled",
       "step": "operations",
@@ -3072,7 +3188,7 @@
       "required": "conditional"
     },
     {
-      "order": 166,
+      "order": 170,
       "id": "operations.monitoring.log_analytics_workspace",
       "path": "operations.monitoring.log_analytics_workspace",
       "step": "operations",
@@ -3085,7 +3201,7 @@
       "required": "when_applies"
     },
     {
-      "order": 167,
+      "order": 171,
       "id": "operations.monitoring.workspace_resource_group",
       "path": "operations.monitoring.workspace_resource_group",
       "step": "operations",
@@ -3098,7 +3214,7 @@
       "required": "when_applies"
     },
     {
-      "order": 168,
+      "order": 172,
       "id": "operations.notifications.emails",
       "path": "operations.notifications.emails",
       "step": "operations",
@@ -3111,7 +3227,7 @@
       "required": "conditional"
     },
     {
-      "order": 169,
+      "order": 173,
       "id": "operations.backup.enabled",
       "path": "operations.backup.enabled",
       "step": "operations",
@@ -3124,7 +3240,7 @@
       "required": "conditional"
     },
     {
-      "order": 170,
+      "order": 174,
       "id": "operations.backup.approach",
       "path": "operations.backup.approach",
       "step": "operations",
@@ -3151,7 +3267,7 @@
       ]
     },
     {
-      "order": 171,
+      "order": 175,
       "id": "operations.backup.solution",
       "path": "operations.backup.solution",
       "step": "operations",
@@ -3164,7 +3280,7 @@
       "required": "when_applies"
     },
     {
-      "order": 172,
+      "order": 176,
       "id": "operations.disaster_recovery.method",
       "path": "operations.disaster_recovery.method",
       "step": "operations",
@@ -3192,7 +3308,7 @@
       ]
     },
     {
-      "order": 173,
+      "order": 177,
       "id": "operations.disaster_recovery.recovery_vault",
       "path": "operations.disaster_recovery.recovery_vault",
       "step": "operations",
@@ -3205,7 +3321,7 @@
       "required": "when_applies"
     },
     {
-      "order": 174,
+      "order": 178,
       "id": "operations.disaster_recovery.target_rpo_minutes",
       "path": "operations.disaster_recovery.target_rpo_minutes",
       "step": "operations",
@@ -3218,7 +3334,7 @@
       "required": "conditional"
     },
     {
-      "order": 175,
+      "order": 179,
       "id": "operations.disaster_recovery.target_rto_minutes",
       "path": "operations.disaster_recovery.target_rto_minutes",
       "step": "operations",
@@ -3231,7 +3347,7 @@
       "required": "conditional"
     },
     {
-      "order": 176,
+      "order": 180,
       "id": "operations.licensing.azure_hybrid_benefit",
       "path": "operations.licensing.azure_hybrid_benefit",
       "step": "operations",
@@ -3244,13 +3360,13 @@
       "required": "conditional"
     },
     {
-      "order": 177,
+      "order": 181,
       "id": "network_devices",
       "path": "network_devices",
       "step": "devices",
       "group": "Network devices",
       "label": "Switches, firewalls and console servers",
-      "help": "For the switch configuration and the readiness checks. Credentials are Key Vault references.",
+      "help": "The switches and firewalls the site assessment looks at, as found: firmware, MTU, the ports each machine and uplink uses, and whether a switch is half of an HA pair. The ports are names as the switch spells them (for example Eth1/1), one entry per port, comma separated. Node uplinks do not use LACP. Credentials are not collected here.",
       "owner": "network",
       "kind": "table",
       "collected": "manual",
@@ -3271,23 +3387,27 @@
           "options": [
             {
               "value": "switch",
-              "label": "switch"
+              "label": "Switch"
             },
             {
               "value": "firewall",
-              "label": "firewall"
+              "label": "Firewall"
             },
             {
               "value": "router",
-              "label": "router"
+              "label": "Router"
             },
             {
               "value": "console_server",
-              "label": "console server"
+              "label": "Console server"
             },
             {
               "value": "load_balancer",
-              "label": "load balancer"
+              "label": "Load balancer"
+            },
+            {
+              "value": "wireless_controller",
+              "label": "Wireless controller"
             }
           ]
         },
@@ -3298,15 +3418,15 @@
           "options": [
             {
               "value": "primary",
-              "label": "primary"
+              "label": "Primary"
             },
             {
               "value": "secondary",
-              "label": "secondary"
+              "label": "Secondary"
             },
             {
               "value": "standalone",
-              "label": "standalone"
+              "label": "Standalone"
             }
           ]
         },
@@ -3334,11 +3454,89 @@
           "key": "mtu",
           "label": "MTU (jumbo frames: 9216)",
           "kind": "number"
+        },
+        {
+          "key": "management.ip_address",
+          "label": "Management address",
+          "kind": "text"
+        },
+        {
+          "key": "management.vlan_id",
+          "label": "Management VLAN ID",
+          "kind": "number"
+        },
+        {
+          "key": "management.protocol",
+          "label": "Management protocol",
+          "kind": "select",
+          "options": [
+            {
+              "value": "ssh",
+              "label": "Ssh"
+            },
+            {
+              "value": "https",
+              "label": "Https"
+            },
+            {
+              "value": "telnet",
+              "label": "Telnet"
+            },
+            {
+              "value": "snmp",
+              "label": "Snmp"
+            }
+          ]
+        },
+        {
+          "key": "ports.node_ports",
+          "label": "Ports to the machines",
+          "kind": "list"
+        },
+        {
+          "key": "ports.uplinks",
+          "label": "Uplink ports",
+          "kind": "list"
+        },
+        {
+          "key": "ports.peer_link",
+          "label": "Peer link ports (ISL, VLT, MLAG)",
+          "kind": "list"
+        },
+        {
+          "key": "ports.native_vlan_id",
+          "label": "Native VLAN ID",
+          "kind": "number"
+        },
+        {
+          "key": "ha.enabled",
+          "label": "In an HA pair",
+          "kind": "boolean"
+        },
+        {
+          "key": "ha.mode",
+          "label": "HA mode (for example VLT or MLAG)",
+          "kind": "text"
+        },
+        {
+          "key": "ha.domain_id",
+          "label": "HA domain ID",
+          "kind": "number"
+        },
+        {
+          "key": "ha.peer_address",
+          "label": "HA peer address",
+          "kind": "ipv4"
+        },
+        {
+          "key": "ha.priority",
+          "label": "HA priority",
+          "kind": "number"
         }
       ]
     },
     {
-      "order": 178,
+      "order": 182,
       "id": "landing_zone.subscriptions",
       "path": "landing_zone.subscriptions",
       "step": "landing-zone",
@@ -3400,7 +3598,7 @@
       ]
     },
     {
-      "order": 179,
+      "order": 183,
       "id": "landing_zone.resource_groups",
       "path": "landing_zone.resource_groups",
       "step": "landing-zone",
@@ -3436,7 +3634,7 @@
       ]
     },
     {
-      "order": 180,
+      "order": 184,
       "id": "landing_zone.networks",
       "path": "landing_zone.networks",
       "step": "landing-zone",
@@ -3483,7 +3681,7 @@
       ]
     },
     {
-      "order": 181,
+      "order": 185,
       "id": "landing_zone.virtual_machines",
       "path": "landing_zone.virtual_machines",
       "step": "landing-zone",
@@ -3546,7 +3744,7 @@
       ]
     },
     {
-      "order": 182,
+      "order": 186,
       "id": "landing_zone.log_analytics.name",
       "path": "landing_zone.log_analytics.name",
       "step": "landing-zone",
@@ -3559,7 +3757,7 @@
       "required": "conditional"
     },
     {
-      "order": 183,
+      "order": 187,
       "id": "devops.platform",
       "path": "devops.platform",
       "step": "devops",
@@ -3586,7 +3784,7 @@
       ]
     },
     {
-      "order": 184,
+      "order": 188,
       "id": "devops.organization",
       "path": "devops.organization",
       "step": "devops",
@@ -3599,7 +3797,7 @@
       "required": "conditional"
     },
     {
-      "order": 185,
+      "order": 189,
       "id": "devops.runner.name",
       "path": "devops.runner.name",
       "step": "devops",
@@ -3612,7 +3810,7 @@
       "required": "conditional"
     },
     {
-      "order": 186,
+      "order": 190,
       "id": "devops.runner.type",
       "path": "devops.runner.type",
       "step": "devops",

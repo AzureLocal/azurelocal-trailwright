@@ -15,3 +15,14 @@ The toolkit's master registry marks the keys Trailwright writes; the schema (ver
 - `hardware.drives.capacity.model`
 - `hardware.drives.cache.model`
 - `disconnected.management.gateway`
+
+## Site-readiness items that need a toolkit key
+
+The planning site assessment records these, and the schema has no key to write them to. Trailwright does not invent keys: each item waits for a key in the toolkit master registry (issue 28). A test fails when the schema gains a matching key.
+
+- Switch speed, as found (per switch and per port). Needs: network_devices[] speed, and a speed for each of ports.node_ports, uplinks and peer_link.
+- RDMA, DCB, PFC and ETS settings of the switch. Needs: network_devices[] keys for the RDMA mode the switch expects (iWARP or RoCE), DCB, PFC priority and ETS bandwidth shares (the host side has nodes[].network_adapters[].rdma and the intent QoS overrides).
+- LACP or port channel on a switch port. Needs: a port mode on network_devices[].ports (node ports use no LACP; uplinks and the peer link can).
+- Firewall endpoint status (required Azure endpoints reachable or blocked). Needs: a list of endpoint checks (endpoint, port, result) on network_devices[] or networking.outbound.
+- NTP and DNS reachability results (the outcome of the test, not the servers). Needs: a result for each of networking.ntp_servers and networking.management.dns_servers: tested from, when, answered or not.
+- DNS zones of the Active Directory domain, as found. Needs: identity.active_directory.dns_zones[] (the zone is only asked for local identity: identity.local_identity.dns_zone).

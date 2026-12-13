@@ -1,5 +1,6 @@
 // Operations, network devices, and the two optional parts: the Azure foundation and CI/CD.
-import { isCidr } from '../../infra/ip';
+import { isCidr, isIpv4 } from '../../infra/ip';
+import { getAt } from '../../infra/path';
 import type { Question } from '../types';
 import { backupOn, drOn, learn, monitoringOn, wantsDevops, wantsLandingZone } from '../when';
 
@@ -12,6 +13,40 @@ const checkNetworks = (v: unknown): string | undefined => {
     if (space.length === 0) return `${name} needs at least one address range, for example 10.0.0.0/16.`;
     const bad = space.find((c) => !isCidr(c));
     if (bad !== undefined) return `${name}: "${String(bad)}" is not an address range in CIDR form, for example 10.0.0.0/16.`;
+  }
+  return undefined;
+};
+
+// The switch and firewall rows: addresses, ranges the schema sets (network_devices[] in infrastructure.schema.json), and a port is listed once.
+const whole = (v: unknown, min: number, max: number): boolean => typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max;
+const portList = (row: unknown, key: string): string[] => {
+  const v = getAt(row, `ports.${key}`);
+  return Array.isArray(v) ? v.map(String) : [];
+};
+export const checkDevices = (v: unknown): string | undefined => {
+  if (!Array.isArray(v)) return undefined;
+  for (const [i, row] of (v as Record<string, unknown>[]).entries()) {
+    const host = getAt(row, 'hostname');
+    const name = typeof host === 'string' && host.trim() ? host.trim() : `Device ${i + 1}`;
+    const mgmtIp = getAt(row, 'management.ip_address');
+    if (mgmtIp !== undefined && mgmtIp !== 'dhcp' && !isIpv4(mgmtIp)) return `${name}: the management address must be an IPv4 address or dhcp.`;
+    const ranges: [string, number, number, string][] = [
+      ['mtu', 1500, 9216, 'The MTU is a whole number from 1500 to 9216.'],
+      ['management.vlan_id', 0, 4094, 'The management VLAN ID is from 0 to 4094.'],
+      ['ports.native_vlan_id', 1, 4094, 'The native VLAN ID is from 1 to 4094.'],
+      ['ha.domain_id', 1, 255, 'The HA domain ID is from 1 to 255.'],
+      ['ha.priority', 1, 65535, 'The HA priority is from 1 to 65535.'],
+    ];
+    for (const [key, min, max, why] of ranges) {
+      const value = getAt(row, key);
+      if (value !== undefined && !whole(value, min, max)) return `${name}: ${why}`;
+    }
+    const peer = getAt(row, 'ha.peer_address');
+    if (peer !== undefined && !isIpv4(peer)) return `${name}: the HA peer address must be an IPv4 address.`;
+    const listed = (['uplinks', 'node_ports', 'peer_link'] as const).flatMap((k) => portList(row, k));
+    const twice = listed.find((p, n) => listed.indexOf(p) !== n);
+    if (twice) return `${name}: port ${twice} is listed more than once (uplinks, machine ports and peer link are different ports).`;
+    if (getAt(row, 'ha.enabled') === true && getAt(row, 'type') === 'switch' && portList(row, 'peer_link').length === 0) return `${name}: a switch in an HA pair needs its peer link ports (the ISL, VLT or MLAG ports).`;
   }
   return undefined;
 };
@@ -38,19 +73,32 @@ export const operationsQuestions: Question[] = [
     step: 'devices',
     group: 'Network devices',
     label: 'Switches, firewalls and console servers',
-    help: 'For the switch configuration and the readiness checks. Credentials are Key Vault references.',
+    help: 'The switches and firewalls the site assessment looks at, as found: firmware, MTU, the ports each machine and uplink uses, and whether a switch is half of an HA pair. The ports are names as the switch spells them (for example Eth1/1), one entry per port, comma separated. Node uplinks do not use LACP. Credentials are not collected here.',
     owner: 'network',
     kind: 'table',
     requiredWhen: () => false,
+    check: checkDevices,
     columns: [
       { key: 'hostname', label: 'Host name', kind: 'text', required: true },
-      { key: 'type', label: 'Type', kind: 'select', required: true, options: ['switch', 'firewall', 'router', 'console_server', 'load_balancer'].map((v) => ({ value: v, label: v.replace('_', ' ') })) },
-      { key: 'role', label: 'Role', kind: 'select', options: ['primary', 'secondary', 'standalone'].map((v) => ({ value: v, label: v })) },
+      { key: 'type', label: 'Type', kind: 'select', required: true, options: [] },
+      { key: 'role', label: 'Role', kind: 'select', options: [] },
       { key: 'vendor', label: 'Vendor', kind: 'text' },
       { key: 'model', label: 'Model', kind: 'text' },
       { key: 'serial_number', label: 'Serial number', kind: 'text' },
       { key: 'firmware_version', label: 'Firmware version, as found', kind: 'text' },
       { key: 'mtu', label: 'MTU (jumbo frames: 9216)', kind: 'number' },
+      { key: 'management.ip_address', label: 'Management address', kind: 'text', placeholder: '10.0.0.2 or dhcp' },
+      { key: 'management.vlan_id', label: 'Management VLAN ID', kind: 'number' },
+      { key: 'management.protocol', label: 'Management protocol', kind: 'select', options: [] },
+      { key: 'ports.node_ports', label: 'Ports to the machines', kind: 'list', placeholder: 'Eth1/1, Eth1/2' },
+      { key: 'ports.uplinks', label: 'Uplink ports', kind: 'list' },
+      { key: 'ports.peer_link', label: 'Peer link ports (ISL, VLT, MLAG)', kind: 'list' },
+      { key: 'ports.native_vlan_id', label: 'Native VLAN ID', kind: 'number' },
+      { key: 'ha.enabled', label: 'In an HA pair', kind: 'boolean' },
+      { key: 'ha.mode', label: 'HA mode (for example VLT or MLAG)', kind: 'text' },
+      { key: 'ha.domain_id', label: 'HA domain ID', kind: 'number' },
+      { key: 'ha.peer_address', label: 'HA peer address', kind: 'ipv4' },
+      { key: 'ha.priority', label: 'HA priority', kind: 'number' },
     ],
   },
 

@@ -65,7 +65,7 @@ export const networkQuestions: Question[] = [
     step,
     group: 'Management network',
     label: 'DNS servers',
-    help: 'They must resolve your on-premises domains and the Azure endpoints, and at least one must run outside the cluster. They can’t change after deployment.',
+    help: 'They must resolve your on-premises domains and the Azure endpoints, and at least one must run outside the cluster. Each must answer on port 53 from the management network; Trailwright records the servers, not the result of the test. They can’t change after deployment.',
     learnUrl: learn.decision8,
     owner: 'network',
     kind: 'ipv4-list',
@@ -182,7 +182,7 @@ export const networkQuestions: Question[] = [
       return clash ? `The pool includes ${clash}, a machine or gateway address.` : undefined;
     },
   },
-  { id: 'networking.ntp_servers', path: 'networking.ntp_servers', step, group: 'Time', label: 'Time servers', help: 'Host names or addresses. Every machine syncs to them; with Active Directory, usually the domain controllers.', owner: 'network', kind: 'list', requiredWhen: () => false },
+  { id: 'networking.ntp_servers', path: 'networking.ntp_servers', step, group: 'Time', label: 'Time servers', help: 'Host names or addresses. Every machine syncs to them; with Active Directory, usually the domain controllers. Each must answer on UDP 123 from the management network; Trailwright records the servers, not the result of the test.', owner: 'network', kind: 'list', requiredWhen: () => false, check: (v) => (Array.isArray(v) ? v.map(String).map((s) => (/^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$/.test(s) ? undefined : `"${s}" is not a host name or an address.`)).find(Boolean) : undefined) },
 
   {
     id: 'networking.intents',

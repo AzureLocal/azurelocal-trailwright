@@ -50,6 +50,7 @@ export const EXTRA_QUESTION_IDS: readonly string[] = [
   'storage.san.iscsi.targets',
   'storage.san.fibre_channel.fabrics',
   'storage.san.fibre_channel.target_wwpns',
+  'nodes.san.hbas',
   'nodes.san.initiator_iqn',
   // Network
   'networking.management.ip_assignment',
@@ -64,6 +65,9 @@ export const EXTRA_QUESTION_IDS: readonly string[] = [
   'identity.active_directory.netbios_name',
   'identity.active_directory.domain_controllers',
   'identity.active_directory.security_groups',
+  'identity.active_directory.forest_functional_level',
+  'identity.active_directory.domain_functional_level',
+  'identity.active_directory.dns_forwarders',
   'identity.entra.groups',
   // Instance
   'cluster.deployment_mode',

@@ -1,6 +1,6 @@
 # infrastructure.yml field reference
 
-`infrastructure.yml` is the file the Azure Local Toolkit, azurelocal-ztp and the other Azure Local tools read. Trailwright writes it in the layout of the toolkit's schema 5, with `_metadata.schema_version: 5.6.31` and `_metadata.scope: trailwright`, a planning scope: the port MAC addresses a design cannot know may be left out, and the toolkit's validator accepts that. Hardware discovery fills them (`Update-InfrastructureYml-FromDiscovery.ps1 -Apply`); a file for deployment still needs them. The **Azure virtual networks** table asks for `address_space` (a list of CIDR blocks), which the schema requires on each `landing_zone.networks` entry. The key names and the nesting are the schema's; Trailwright adds none of its own.
+`infrastructure.yml` is the file the Azure Local Toolkit, azurelocal-ztp and the other Azure Local tools read. Trailwright writes it in the layout of the toolkit's schema 5, with `_metadata.schema_version: 5.6.35` and `_metadata.scope: trailwright`, a planning scope: the port MAC addresses a design cannot know may be left out, and the toolkit's validator accepts that. Hardware discovery fills them (`Update-InfrastructureYml-FromDiscovery.ps1 -Apply`); a file for deployment still needs them. The **Azure virtual networks** table asks for `address_space` (a list of CIDR blocks), which the schema requires on each `landing_zone.networks` entry. The key names and the nesting are the schema's; Trailwright adds none of its own.
 
 The contract is the toolkit's JSON Schema (2020-12) for the file, `config/variables/schema/infrastructure.schema.json` in azurelocal-toolkit. This repository holds a copy at [`apps/trailwright/src/infra/infrastructure.schema.json`](../apps/trailwright/src/infra/infrastructure.schema.json) (`SCHEMA_VERSION` in `src/infra/types.ts` names its version) and publishes the same file with the site at `/schema/infrastructure.schema.json` (from `public/schema`). The toolkit's `templates/infrastructure.master.yml` shows every key with a comment and an example value.
 
@@ -24,7 +24,7 @@ The separate environment file export is removed: `infrastructure.yml` replaces i
 
 | Section | Keys Trailwright writes | Source in the design |
 |---|---|---|
-| `_metadata` | `schema_version` (`5.6.31`), `scope` (`trailwright`, a planning scope), `file_version` (`1.0.0`), `generated_by` (`azurelocal-trailwright`) | Fixed |
+| `_metadata` | `schema_version` (`5.6.35`), `scope` (`trailwright`, a planning scope), `file_version` (`1.0.0`), `generated_by` (`azurelocal-trailwright`) | Fixed |
 | `scenario` | `identity`, `storage_architecture`, `storage_connectivity`, `topology`, `connectivity`, `cloud`, `outbound_path`, `os_install`, `deploy_method` | Identity, architecture, network design, hardware, connectivity mode, outbound connectivity, provisioning. A SAN design and a single machine are `switched` |
 | `site` | `customer`, `owner`, `name`, `code`; `time_zone` with simplified provisioning | Project: customer, owner, site name, site code; the site time zone of simplified provisioning |
 | `environment` | `name`, `type` | The project name as lowercase letters, digits and hyphens (at most 41 characters); Project: environment type |

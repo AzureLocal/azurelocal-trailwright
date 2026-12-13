@@ -8,6 +8,7 @@ import { ChoiceCards } from '../components/ChoiceCards';
 import { zonesOf } from '../exports/createCluster';
 import { DiscoveryBanner, DiscoveryNote } from '../components/DiscoveryNote';
 import { SbeSection } from '../components/SbeSection';
+import { nextNode } from '../model/defaults';
 import { describeSbeDecision, sbeDecision } from '../model/sbe';
 
 const topologyOptions = [
@@ -39,7 +40,7 @@ export const HardwareScreen: FC = () => {
   const updateNode = (index: number, patch: Partial<Node>) => update({ nodes: hardware.nodes.map((n, i) => (i === index ? { ...n, ...patch } : n)) });
   const removeNode = (index: number) => update({ nodes: hardware.nodes.filter((_, i) => i !== index) });
   const addNode = () =>
-    update({ nodes: [...hardware.nodes, { name: `node${hardware.nodes.length + 1}`, ip: '', serial: '', cores: 32, memoryGiB: 256, drives: 8 }] });
+    update({ nodes: [...hardware.nodes, nextNode(hardware.nodes)] });
 
   return (
     <section className="panel space-y-6">
@@ -74,7 +75,7 @@ export const HardwareScreen: FC = () => {
         </div>
         <ul className="space-y-3">
           {hardware.nodes.map((node, index) => (
-            <li key={index} className="flex flex-wrap items-end gap-4 rounded-md border border-gray-200 p-3">
+            <li key={index} className="grid items-end gap-4 rounded-md border border-gray-200 p-3 md:grid-cols-3 lg:grid-cols-6">
               <TextInput id={`node-${index}-name`} label={`Node ${index + 1} name`} value={node.name} onChange={(name) => updateNode(index, { name })} />
               <div className="flex flex-col gap-1">
                 <TextInput id={`node-${index}-serial`} label={`Node ${index + 1} serial`} value={node.serial ?? ''} onChange={(serial) => updateNode(index, { serial })} />

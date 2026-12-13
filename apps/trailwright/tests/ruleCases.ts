@@ -77,6 +77,8 @@ export const fires: Record<string, DeepPartial<Project>> = {
   'RAC-003': { deployment: { mode: 'disconnected' }, hardware: { topology: 'rack-aware', nodes: makeNodes(4), witness: 'file-share', witnessPath: '' } },
   'RAC-004': { hardware: { topology: 'rack-aware', nodes: makeNodes(4), witness: 'cloud' } },
   'SIP-001': { hardware: { nodes: makeNodes(2) }, networking: { storageAutoIp: false, storage: 'switched', storageSubnets: [] } },
+  'ID-007': { identity: { mode: 'active-directory', domain: 'not a domain', ouPath: 'azl01', lcmUsername: '1bad' } },
+  'NET-006': { networking: { vlans: [{ name: 'Tenant', id: 100 }, { name: 'tenant', id: 100 }] } },
   'DEV-001': { networking: { storage: 'switched', torSwitches: 2 }, answers: { network_devices: [{ hostname: 'sw-a', type: 'switch', firmware_version: '1.0' }] } },
   'DEV-002': { networking: { storage: 'switched' }, answers: { network_devices: [{ hostname: 'sw-a', type: 'switch', firmware_version: '1.0', mtu: 1500 }, { hostname: 'sw-b', type: 'switch', firmware_version: '1.0', mtu: 9216 }] } },
   'DEV-003': { answers: { network_devices: [{ hostname: 'sw-a', type: 'switch', firmware_version: '1.0', management: { ip_address: '192.0.2.10' } }, { hostname: 'SW-A', type: 'switch', firmware_version: '1.0', management: { ip_address: '192.0.2.10' } }] } },

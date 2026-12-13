@@ -51,3 +51,14 @@ export function makeIntent(partial: Pick<Intent, 'name' | 'traffic' | 'adapters'
     ...partial,
   };
 }
+
+// A machine added to the design: it takes the hardware of the last one (the machines of a cluster are the same), the next number in its name,
+// and the address after the last one's when that is an IPv4 address. A serial number is never copied.
+export function nextNode(nodes: Project['hardware']['nodes']): Project['hardware']['nodes'][number] {
+  const last = nodes[nodes.length - 1];
+  const number = nodes.length + 1;
+  const name = last ? last.name.replace(/\d+$/, (d) => String(parseInt(d, 10) + 1).padStart(d.length, '0')) : `node${number}`;
+  const octets = last?.ip.split('.').map(Number) ?? [];
+  const next = octets.length === 4 && octets.every((o) => Number.isInteger(o) && o >= 0 && o <= 255) && octets[3] < 254 ? [...octets.slice(0, 3), octets[3] + 1].join('.') : '';
+  return { name: name === last?.name || !name ? `node${number}` : name, ip: next, serial: '', cores: last?.cores ?? 32, memoryGiB: last?.memoryGiB ?? 256, drives: last?.drives ?? 8 };
+}

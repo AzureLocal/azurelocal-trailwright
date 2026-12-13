@@ -5,6 +5,7 @@ All notable changes to Azure Local Trailwright are recorded here. The format fol
 ## [Unreleased]
 
 ### Added
+- **Defaults and validation messages on the machine, VLAN and identity steps** (issue 27, rest). An added machine takes the hardware of the last one, the next number in its name and the next address, never a serial number; the machine rows are laid out in a grid. New rules: ID-007 (the domain, the OU path, the deployment user name and the Key Vault name are checked against their format) and NET-006 (a named VLAN needs an ID from 1 to 4094; repeated VLAN names and IDs). Not done: grouped layout of the intent cards, and defaults for the intents beyond the starting intents of the earlier change.
 - **Switch inventory export and readiness checks** (issue 28, rest): a CSV of the recorded network devices (`switch-inventory-csv`, offered only when a device was recorded) and four rules on the inventory: DEV-001 (fewer switches recorded than the design's top-of-rack switches), DEV-002 (switch MTU below 9216), DEV-003 (repeated host name or management address), DEV-004 (no firmware version recorded).
 
 ### Changed

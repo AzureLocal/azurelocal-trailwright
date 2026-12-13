@@ -1,4 +1,4 @@
-import type { Rule } from './types';
+import type { Finding, Rule } from './types';
 
 const RELEASES = ['2607', '2608', '2609', '2610', '2611'];
 
@@ -68,6 +68,24 @@ export const networkingRules: Rule[] = [
       return missing.length === 0
         ? []
         : [{ id: 'NET-005', severity: 'error', field: 'networking.intents', message: `Required traffic must appear in at least one intent (); missing: ${missing.join(', ')}.`, learnUrl: ATC_URL }];
+    },
+  },
+  {
+    id: 'NET-006',
+    release: RELEASES,
+    learnUrl: ATC_URL,
+    check: (p) => {
+      const out: Finding[] = [];
+      const f = (severity: Finding['severity'], message: string): Finding => ({ id: 'NET-006', severity, field: 'networking.vlans', message, learnUrl: ATC_URL });
+      const named = p.networking.vlans.filter((v) => v.name.trim());
+      named.forEach((v) => {
+        if (v.id < 1 || v.id > 4094) out.push(f('error', `VLAN "${v.name}" needs an ID from 1 to 4094.`));
+      });
+      const dupName = named.find((v, k) => named.findIndex((x) => x.name.trim().toLowerCase() === v.name.trim().toLowerCase()) !== k);
+      if (dupName) out.push(f('error', `Two VLANs are named "${dupName.name}". Give each its own name.`));
+      const dupId = named.find((v, k) => v.id > 0 && named.findIndex((x) => x.id === v.id) !== k);
+      if (dupId) out.push(f('error', `VLAN ID ${dupId.id} is used by more than one VLAN.`));
+      return out;
     },
   },
 ];

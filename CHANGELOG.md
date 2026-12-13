@@ -4,6 +4,9 @@ All notable changes to Azure Local Trailwright are recorded here. The format fol
 
 ## [Unreleased]
 
+### Added
+- **CI runs the toolkit validator on the export** (issue 24). `tests/toolkitValidator.test.ts` runs the toolkit's validator over the `infrastructure.yml` of every sample design and fails on any error finding and on AZL-078; the workflow installs `powershell-yaml` and checks the toolkit out at the pinned commit `TOOLKIT_REF`. The validator found real gaps, now closed: the SDN logical network asks for its virtual switch name (`vm_switch_name`, AZL-076); the BMC login, the iSCSI array targets (`storage.san.iscsi.targets`), each machine's iSCSI initiator name (`nodes[].san.initiator_iqn`), the Fibre Channel fabrics and target WWPNs and the array name, vendor and model (`storage.san.array`) are questions; with static addresses and simplified provisioning the provisioning network and its DHCP range are asked (AZL-078).
+
 ### Fixed
 - **The Azure virtual network table asks for the address space** (`landing_zone.networks[].address_space`, a list of CIDR ranges, required by the toolkit's schema). A design that answers it exports a file the toolkit's `Test-InfrastructureFile.ps1`, `New-AzureLocalArmParameters.ps1` and the ZTP plan accept; before, every export with a virtual network failed the validator on the missing key.
 - **The cluster Key Vault is not created again.** `cluster.key_vault.create_new` is `false` when the file references secrets in that vault (they exist before the deployment), instead of `true` for the vault that already holds them.

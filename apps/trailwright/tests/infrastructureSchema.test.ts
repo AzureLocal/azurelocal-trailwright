@@ -244,7 +244,8 @@ describe('where a value of the design goes', () => {
 
   it('writes a SAN design with its cluster networks and without Storage Spaces Direct keys', () => {
     const doc = exported(sample('disaggregated SAN'));
-    expect(doc.storage).toEqual({ san: { type: 'iscsi', infra_volume_lun_id: 'LUN-INFRA-0001', performance_history_lun_id: 'LUN-PERF-0002' } });
+    expect(doc.storage).toEqual({ san: { type: 'iscsi', infra_volume_lun_id: 'LUN-INFRA-0001', performance_history_lun_id: 'LUN-PERF-0002', iscsi: { targets: [{ iqn: 'iqn.2000-01.com.example:array-a', portals: ['192.0.2.200', '192.0.2.201:3260'], fabric: 'A' }] } } });
+    expect(doc.nodes.map((n: any) => n.san)).toEqual([{ initiator_iqn: 'iqn.2000-01.com.example:node1' }, { initiator_iqn: 'iqn.2000-01.com.example:node2' }]);
     expect(doc.networking.cluster_networks).toEqual([
       { name: 'clusterNetwork-A', adapter: 'pNIC03', vlan_id: 1711, subnet: '198.51.100.0/25' },
       { name: 'clusterNetwork-B', adapter: 'pNIC04', vlan_id: 1712, subnet: '198.51.100.128/25' },
@@ -265,7 +266,7 @@ describe('where a value of the design goes', () => {
     // The validated model of the preview stands in when the design names no vendor and model.
     expect(doc.hardware).toMatchObject({ vendor: 'Dell', model: 'AX-750' });
     expect(doc.sdn).toEqual({ enabled: true, prefix: 'sdn01', dns_records: 'dynamic' });
-    expect(doc.networking.logical_networks).toEqual([{ name: 'lnet-compute', vlan_id: 110, address_prefix: '192.0.2.128/25', gateway: '192.0.2.129', dns_servers: ['192.0.2.10'], ip_pool: { start: '192.0.2.140', end: '192.0.2.200' } }]);
+    expect(doc.networking.logical_networks).toEqual([{ name: 'lnet-compute', vlan_id: 110, address_prefix: '192.0.2.128/25', gateway: '192.0.2.129', dns_servers: ['192.0.2.10'], ip_pool: { start: '192.0.2.140', end: '192.0.2.200' }, vm_switch_name: 'vswitch-compute' }]);
   });
 
   it('describes the ports of every machine in network_adapters, the management port first, and not the older management key', () => {

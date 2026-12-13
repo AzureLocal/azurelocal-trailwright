@@ -42,6 +42,14 @@ export const EXTRA_QUESTION_IDS: readonly string[] = [
   'hardware.sbe.manifest_source',
   'hardware.sbe.manifest_creation_date',
   'hardware.bmc.verify_certificate',
+  // Storage
+  'storage.san.array.name',
+  'storage.san.array.vendor',
+  'storage.san.array.model',
+  'storage.san.iscsi.targets',
+  'storage.san.fibre_channel.fabrics',
+  'storage.san.fibre_channel.target_wwpns',
+  'nodes.san.initiator_iqn',
   // Network
   'networking.management.ip_assignment',
   'networking.management.provisioning_network',

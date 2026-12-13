@@ -51,12 +51,13 @@ export const SdnScreen: FC = () => {
                   <TextInput id={`lnet-${i}-dns`} label="DNS servers" value={l.dnsServers.join(', ')} onChange={(v) => updateLnet(i, { dnsServers: v.split(',').map((s) => s.trim()).filter(Boolean) })} hint="Comma-separated" />
                   <TextInput id={`lnet-${i}-pool-start`} label="IP pool start" value={l.poolStart} onChange={(poolStart) => updateLnet(i, { poolStart })} />
                   <TextInput id={`lnet-${i}-pool-end`} label="IP pool end" value={l.poolEnd} onChange={(poolEnd) => updateLnet(i, { poolEnd })} />
+                  <TextInput id={`lnet-${i}-vmswitch`} label="Virtual switch name" value={l.vmSwitchName} onChange={(vmSwitchName) => updateLnet(i, { vmSwitchName })} hint="The external virtual switch of the cluster this network is created on (Get-VMSwitch -SwitchType External). The toolkit validator asks for it." />
                   <button type="button" className="text-sm font-medium text-red-700 hover:underline" onClick={() => update({ logicalNetworks: sdn.logicalNetworks.filter((_, k) => k !== i) })}>Remove logical network {i + 1}</button>
                 </div>
               </li>
             ))}
           </ul>
-          <button type="button" className="action mt-3" onClick={() => update({ logicalNetworks: [...sdn.logicalNetworks, { name: `lnet${sdn.logicalNetworks.length + 1}`, vlan: 0, addressPrefix: '', gateway: '', dnsServers: [], poolStart: '', poolEnd: '' }] })}>Add logical network</button>
+          <button type="button" className="action mt-3" onClick={() => update({ logicalNetworks: [...sdn.logicalNetworks, { name: `lnet${sdn.logicalNetworks.length + 1}`, vlan: 0, addressPrefix: '', gateway: '', dnsServers: [], poolStart: '', poolEnd: '', vmSwitchName: '' }] })}>Add logical network</button>
         </div>
       )}
       <FindingsPanel prefixes={['sdn']} />

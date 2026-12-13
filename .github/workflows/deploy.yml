@@ -21,6 +21,9 @@ jobs:
     env:
       # The toolkit is the source of the schema: the drift test compares the vendored copy with it (npm run schema:sync updates it).
       AZL_TOOLKIT_ROOT: ${{ github.workspace }}/azurelocal-toolkit
+      # The toolkit commit both checks use: the schema drift test and the toolkit validator (tests/toolkitValidator.test.ts). A commit of
+      # azurelocal-toolkit main; raise it with npm run schema:sync (see docs/INFRASTRUCTURE-YML.md).
+      TOOLKIT_REF: 265b7393059a6f26d8038600fa64f227278ed3ef
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -28,12 +31,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: AzureLocal/azurelocal-toolkit
+          ref: ${{ env.TOOLKIT_REF }}
           path: azurelocal-toolkit
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
           cache: npm
+      # The toolkit's validator needs PowerShell 7 (on the runner) and powershell-yaml.
+      - name: Install powershell-yaml
+        shell: pwsh
+        run: Install-Module powershell-yaml -Scope CurrentUser -Force -Repository PSGallery
       - run: npm ci
       - run: npm run check
       - run: npm run lint

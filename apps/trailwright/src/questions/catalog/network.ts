@@ -103,7 +103,8 @@ export const networkQuestions: Question[] = [
     owner: 'network',
     kind: 'select',
     appliesWhen: isSimplified,
-    requiredWhen: () => false,
+    // With static addresses the toolkit (AZL-078) warns while the provisioning network is left at DHCP with no range: ask.
+    requiredWhen: (d) => !usesDhcp(d),
     options: [
       { value: 'dhcp', label: 'DHCP on the provisioning network' },
       { value: 'static', label: 'No DHCP on the provisioning network' },
@@ -120,7 +121,7 @@ export const networkQuestions: Question[] = [
     owner: 'network',
     kind: 'ipv4',
     appliesWhen: (d) => isSimplified(d) && d.networking?.management?.provisioning_network !== 'static',
-    requiredWhen: () => false,
+    requiredWhen: (d) => !usesDhcp(d) && d.networking?.management?.provisioning_network !== 'static',
   },
   {
     id: 'networking.management.provisioning_dhcp_range.end',

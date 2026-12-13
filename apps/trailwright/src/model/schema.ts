@@ -357,6 +357,8 @@ const logicalNetworkSchema = z.object({
   dnsServers: z.array(z.string()).default([]),
   poolStart: z.string().default(''),
   poolEnd: z.string().default(''),
+  // The external virtual switch the logical network is created on. Empty: the toolkit reads the cluster's only external switch.
+  vmSwitchName: z.string().default(''),
 });
 
 const sdnSchema = z

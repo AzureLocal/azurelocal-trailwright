@@ -55,6 +55,8 @@ networking:
     dns_servers: ["192.0.2.4", "192.0.2.5"]
     ip_assignment: static # simplified provisioning sets each ip_address on the port with mac_address
     infrastructure_pool: { start: "192.0.2.20", end: "192.0.2.29" }
+    provisioning_network: dhcp # the maintenance environment takes DHCP on the provisioning ports
+    provisioning_dhcp_range: { start: "192.0.2.100", end: "192.0.2.199" }
   ntp_servers: ["192.0.2.4"]
   intents:
     - { name: "mgmt_compute", traffic: [management, compute], adapters: ["NIC1", "NIC2"] }

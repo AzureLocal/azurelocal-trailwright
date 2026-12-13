@@ -8,7 +8,17 @@ const ad = (): Project => {
   return p;
 };
 
+// The BMC login simplified provisioning needs: a user name and a Key Vault reference to the password's secret (names only), in the example's platform vault.
+const bmcLogin = { username: 'bmc-admin', password: 'keyvault://kv-example-azl-001/bmc-password' };
+// How the provisioning image gets its address: DHCP on the provisioning network, with the range recorded (the toolkit warns AZL-078 without it).
+const provisioningDhcp = { provisioning_network: 'dhcp', provisioning_dhcp_range: { start: '192.0.2.150', end: '192.0.2.170' } };
+
 const san = (base: Project): Project => {
+  // The iSCSI array's targets and each machine's initiator name (placeholder IQNs).
+  base.answers = {
+    storage: { san: { iscsi: { targets: [{ iqn: 'iqn.2000-01.com.example:array-a', portals: ['192.0.2.200', '192.0.2.201:3260'], fabric: 'A' }] } } },
+    nodes: base.hardware.nodes.map((_, i) => ({ san: { initiator_iqn: `iqn.2000-01.com.example:node${i + 1}` } })),
+  } as Project['answers'];
   base.deployment = { ...base.deployment, architecture: 'disaggregated', sanType: 'iscsi' };
   base.storage = { ...base.storage, architecture: 'san', infraVolLunId: 'LUN-INFRA-0001', infraPerfLunId: 'LUN-PERF-0002' };
   // The ports of a disaggregated machine: two for management and compute, and the two standalone cluster ports.
@@ -44,10 +54,11 @@ export const exportProjects: Array<[string, () => Project]> = [
   ['private path with SDN, simplified provisioning, no monitoring', () => {
     const p = createExampleProject();
     p.connectivity = { ...p.connectivity, path: 'private-path', privatePath: { ...p.connectivity.privatePath, transport: 'expressroute', virtualNetwork: 'vnet-example', workloadSubnet: 'snet-workload', firewallSubnet: 'AzureFirewallSubnet', firewallPrivateIp: '192.0.2.4', firewallPort: '8443', proxyBypass: 'localhost' } };
-    p.sdn = { ...p.sdn, enabled: true, prefix: 'sdn01', dnsRecords: 'dynamic', defaultAccessPolicy: false, logicalNetworks: [{ name: 'lnet-compute', vlan: 110, addressPrefix: '192.0.2.128/25', gateway: '192.0.2.129', dnsServers: ['192.0.2.10'], poolStart: '192.0.2.140', poolEnd: '192.0.2.200' }] };
+    p.sdn = { ...p.sdn, enabled: true, prefix: 'sdn01', dnsRecords: 'dynamic', defaultAccessPolicy: false, logicalNetworks: [{ name: 'lnet-compute', vlan: 110, addressPrefix: '192.0.2.128/25', gateway: '192.0.2.129', dnsServers: ['192.0.2.10'], poolStart: '192.0.2.140', poolEnd: '192.0.2.200', vmSwitchName: 'vswitch-compute' }] };
     p.provisioning = { ...p.provisioning, osInstall: 'simplified', hardwareSku: 'dell-ax-750', timeZone: 'UTC', timeServer: 'time.example.com', siteName: 'iic-site-01', siteResourceGroup: 'rg-iic-azl-01', adminKeyVaultName: 'kv-iic-mgmt-01', osVersion: '12.2611.1004.9', maintenanceIso: 'latest', mediaShareName: 'ztp-virtual-usb', mediaShareHost: '198.51.100.5' };
     p.hardware = { ...p.hardware, vendor: '', model: '', nodes: p.hardware.nodes.map((n, i) => ({ ...n, bmcIp: `198.51.100.${11 + i}`, managementMac: `00:00:5E:00:53:${11 + i}` })) };
     p.operations = { ...p.operations, monitoring: false };
+    p.answers = { networking: { management: provisioningDhcp }, hardware: { bmc: bmcLogin } } as Project['answers'];
     return p;
   }],
   ['nested two-way volume, switchless', () => {
@@ -95,7 +106,7 @@ export const exportProjects: Array<[string, () => Project]> = [
     };
     p.provisioning = { ...p.provisioning, osInstall: 'simplified', hardwareSku: 'dell-ax-750', timeZone: 'UTC', timeServer: 'time.example.com', siteName: 'iic-site-01', siteResourceGroup: 'rg-iic-azl-01', adminKeyVaultName: 'kv-iic-mgmt-01', osVersion: '12.2611.1004.9', maintenanceIso: 'latest', mediaShareName: 'ztp-virtual-usb', mediaShareHost: '198.51.100.5' };
     p.hardware = { ...p.hardware, nodes: p.hardware.nodes.map((n, i) => ({ ...n, bmcIp: `198.51.100.${11 + i}`, managementMac: `00:00:5E:00:53:${11 + i}` })) };
-    p.answers = { networking: { management: { ip_assignment: 'dhcp' } } } as Project['answers'];
+    p.answers = { networking: { management: { ip_assignment: 'dhcp', ...provisioningDhcp } }, hardware: { bmc: bmcLogin } } as Project['answers'];
     return p;
   }],
   ['empty design', () => {

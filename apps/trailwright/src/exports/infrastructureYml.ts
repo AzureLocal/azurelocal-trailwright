@@ -255,7 +255,7 @@ function networking(p: P): Draft['networking'] {
       ? {
           logical_networks: p.sdn.logicalNetworks
             .filter((l) => text(l.name))
-            .map((l) => ({ name: text(l.name), vlan_id: l.vlan, address_prefix: l.addressPrefix, gateway: l.gateway, dns_servers: l.dnsServers, ...(text(l.poolStart) && text(l.poolEnd) ? { ip_pool: { start: text(l.poolStart), end: text(l.poolEnd) } } : {}) })),
+            .map((l) => ({ name: text(l.name), vlan_id: l.vlan, address_prefix: l.addressPrefix, gateway: l.gateway, dns_servers: l.dnsServers, ...(text(l.poolStart) && text(l.poolEnd) ? { ip_pool: { start: text(l.poolStart), end: text(l.poolEnd) } } : {}), ...(text(l.vmSwitchName) ? { vm_switch_name: text(l.vmSwitchName) } : {}) })),
         }
       : {}),
     outbound: {

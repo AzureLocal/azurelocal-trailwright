@@ -20,7 +20,7 @@ The rebuild uses the same stack as Surveyor so the tools feel like one family: V
 | Nine screens | A guided flow of sixteen steps ending with Review and export (the steps shown depend on earlier answers), plus As-built compare |
 | Rules in `src/rules`, one file per area, with `docs/RULES.md` | Done. `docs/RULES.md` is generated from the registry and a test keeps it current |
 | Exports: handoff, `infrastructure.yml`, ARM, Bicep, schedules, topology, project | Done, plus the switch port plan, the provisioning manifest, the disconnected operations script, an environment file (since removed) and Terraform variables for the deploy automation |
-| `infrastructure.yml` shape was an open question | A subset of the Toolkit registry shape (schema 4.0.0) with a published JSON Schema and a build-failing contract test |
+| `infrastructure.yml` shape was an open question | Historical: a subset of the Toolkit registry shape (schema 4.0.0, since replaced). Today `infrastructure.yml` follows the Toolkit's schema 5 (see [INFRASTRUCTURE-YML.md](INFRASTRUCTURE-YML.md)), vendored from the Toolkit, with a build-failing contract test |
 | Surveyor import with a conflict preview | Done (project and plan formats), including nested two-way mirror volumes |
 | Browser journeys, a no-secrets test and a no-executable-export test | Done |
 | Spreadsheet export with the `xlsx` package | A small built-in writer, because the package has known vulnerabilities and no fix on npm |

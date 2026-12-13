@@ -1041,7 +1041,7 @@
       "step": "machines",
       "group": "Hardware",
       "label": "GPUs in each machine",
-      "help": "The number of GPUs fitted in every machine. Get-HardwareInventory.ps1 compares it with what the BMC reports. The GPU mode (DDA or GPU-P) has no key in schema 5.6.35, so it is not asked until the toolkit adds one.",
+      "help": "The number of GPUs fitted in every machine. Get-HardwareInventory.ps1 compares it with what the BMC reports. ",
       "owner": "datacenter",
       "kind": "number",
       "collected": "discoverable",
@@ -1050,6 +1050,32 @@
     },
     {
       "order": 54,
+      "id": "hardware.gpu.mode",
+      "path": "hardware.gpu.mode",
+      "step": "machines",
+      "group": "Hardware",
+      "label": "How the GPUs are given to virtual machines",
+      "help": "DDA gives a whole GPU to one virtual machine; GPU-P shares a GPU between virtual machines. Leave unanswered when the machines have no GPUs. The toolkit does not read it yet.",
+      "owner": "datacenter",
+      "kind": "select",
+      "collected": "manual",
+      "applies_conditionally": true,
+      "required": "conditional",
+      "options": [
+        {
+          "value": "DDA",
+          "label": "DDA (Discrete Device Assignment)",
+          "description": "A whole GPU goes to one virtual machine."
+        },
+        {
+          "value": "GPU-P",
+          "label": "GPU-P (GPU partitioning)",
+          "description": "A GPU is shared between virtual machines."
+        }
+      ]
+    },
+    {
+      "order": 55,
       "id": "hardware.bmc.username",
       "path": "hardware.bmc.username",
       "step": "machines",
@@ -1063,7 +1089,7 @@
       "required": "when_applies"
     },
     {
-      "order": 55,
+      "order": 56,
       "id": "hardware.bmc.password",
       "path": "hardware.bmc.password",
       "step": "machines",
@@ -1077,7 +1103,7 @@
       "required": "when_applies"
     },
     {
-      "order": 56,
+      "order": 57,
       "id": "hardware.bmc.verify_certificate",
       "path": "hardware.bmc.verify_certificate",
       "step": "machines",
@@ -1091,7 +1117,7 @@
       "required": "conditional"
     },
     {
-      "order": 57,
+      "order": 58,
       "id": "hardware.sbe.requirement",
       "path": "hardware.sbe.requirement",
       "step": "machines",
@@ -1121,7 +1147,7 @@
       ]
     },
     {
-      "order": 58,
+      "order": 59,
       "id": "hardware.sbe.not_applicable_reason",
       "path": "hardware.sbe.not_applicable_reason",
       "step": "machines",
@@ -1135,7 +1161,7 @@
       "required": "when_applies"
     },
     {
-      "order": 59,
+      "order": 60,
       "id": "hardware.sbe.source_path",
       "path": "hardware.sbe.source_path",
       "step": "machines",
@@ -1150,7 +1176,7 @@
       "required": "conditional"
     },
     {
-      "order": 60,
+      "order": 61,
       "id": "hardware.sbe.source_username",
       "path": "hardware.sbe.source_username",
       "step": "machines",
@@ -1164,7 +1190,7 @@
       "required": "conditional"
     },
     {
-      "order": 61,
+      "order": 62,
       "id": "hardware.sbe.source_password",
       "path": "hardware.sbe.source_password",
       "step": "machines",
@@ -1178,7 +1204,7 @@
       "required": "conditional"
     },
     {
-      "order": 62,
+      "order": 63,
       "id": "hardware.sbe.package_sha256",
       "path": "hardware.sbe.package_sha256",
       "step": "machines",
@@ -1192,7 +1218,7 @@
       "required": "conditional"
     },
     {
-      "order": 63,
+      "order": 64,
       "id": "hardware.sbe.package_size_bytes",
       "path": "hardware.sbe.package_size_bytes",
       "step": "machines",
@@ -1205,7 +1231,7 @@
       "required": "conditional"
     },
     {
-      "order": 64,
+      "order": 65,
       "id": "hardware.sbe.delivery",
       "path": "hardware.sbe.delivery",
       "step": "machines",
@@ -1234,7 +1260,7 @@
       ]
     },
     {
-      "order": 65,
+      "order": 66,
       "id": "hardware.sbe.node_pull_url",
       "path": "hardware.sbe.node_pull_url",
       "step": "machines",
@@ -1248,7 +1274,7 @@
       "required": "when_applies"
     },
     {
-      "order": 66,
+      "order": 67,
       "id": "hardware.sbe.bundle_path",
       "path": "hardware.sbe.bundle_path",
       "step": "machines",
@@ -1262,7 +1288,7 @@
       "required": "when_applies"
     },
     {
-      "order": 67,
+      "order": 68,
       "id": "hardware.sbe.version",
       "path": "hardware.sbe.version",
       "step": "machines",
@@ -1276,7 +1302,7 @@
       "required": "conditional"
     },
     {
-      "order": 68,
+      "order": 69,
       "id": "hardware.sbe.family",
       "path": "hardware.sbe.family",
       "step": "machines",
@@ -1290,7 +1316,7 @@
       "required": "conditional"
     },
     {
-      "order": 69,
+      "order": 70,
       "id": "hardware.sbe.publisher",
       "path": "hardware.sbe.publisher",
       "step": "machines",
@@ -1304,7 +1330,7 @@
       "required": "conditional"
     },
     {
-      "order": 70,
+      "order": 71,
       "id": "hardware.sbe.manifest_source",
       "path": "hardware.sbe.manifest_source",
       "step": "machines",
@@ -1318,7 +1344,7 @@
       "required": "conditional"
     },
     {
-      "order": 71,
+      "order": 72,
       "id": "hardware.sbe.manifest_creation_date",
       "path": "hardware.sbe.manifest_creation_date",
       "step": "machines",
@@ -1332,7 +1358,7 @@
       "required": "conditional"
     },
     {
-      "order": 72,
+      "order": 73,
       "id": "storage.configuration_mode",
       "path": "storage.configuration_mode",
       "step": "storage",
@@ -1361,7 +1387,7 @@
       ]
     },
     {
-      "order": 73,
+      "order": 74,
       "id": "storage.volumes",
       "path": "storage.volumes",
       "step": "storage",
@@ -1425,7 +1451,7 @@
       ]
     },
     {
-      "order": 74,
+      "order": 75,
       "id": "storage.san.type",
       "path": "storage.san.type",
       "step": "storage",
@@ -1451,7 +1477,7 @@
       ]
     },
     {
-      "order": 75,
+      "order": 76,
       "id": "storage.san.infra_volume_lun_id",
       "path": "storage.san.infra_volume_lun_id",
       "step": "storage",
@@ -1465,7 +1491,7 @@
       "required": "when_applies"
     },
     {
-      "order": 76,
+      "order": 77,
       "id": "storage.san.performance_history_lun_id",
       "path": "storage.san.performance_history_lun_id",
       "step": "storage",
@@ -1479,7 +1505,7 @@
       "required": "when_applies"
     },
     {
-      "order": 77,
+      "order": 78,
       "id": "storage.san.luns",
       "path": "storage.san.luns",
       "step": "storage",
@@ -1511,7 +1537,7 @@
       ]
     },
     {
-      "order": 78,
+      "order": 79,
       "id": "storage.san.array.name",
       "path": "storage.san.array.name",
       "step": "storage",
@@ -1525,7 +1551,7 @@
       "required": "conditional"
     },
     {
-      "order": 79,
+      "order": 80,
       "id": "storage.san.array.vendor",
       "path": "storage.san.array.vendor",
       "step": "storage",
@@ -1539,7 +1565,7 @@
       "required": "conditional"
     },
     {
-      "order": 80,
+      "order": 81,
       "id": "storage.san.array.model",
       "path": "storage.san.array.model",
       "step": "storage",
@@ -1552,7 +1578,7 @@
       "required": "conditional"
     },
     {
-      "order": 81,
+      "order": 82,
       "id": "storage.san.iscsi.targets",
       "path": "storage.san.iscsi.targets",
       "step": "storage",
@@ -1596,7 +1622,7 @@
       ]
     },
     {
-      "order": 82,
+      "order": 83,
       "id": "storage.san.fibre_channel.fabrics",
       "path": "storage.san.fibre_channel.fabrics",
       "step": "storage",
@@ -1629,7 +1655,7 @@
       ]
     },
     {
-      "order": 83,
+      "order": 84,
       "id": "storage.san.fibre_channel.target_wwpns",
       "path": "storage.san.fibre_channel.target_wwpns",
       "step": "storage",
@@ -1658,7 +1684,7 @@
       ]
     },
     {
-      "order": 84,
+      "order": 85,
       "id": "nodes.san.hbas",
       "path": "nodes[].san.hbas",
       "step": "storage",
@@ -1703,7 +1729,7 @@
       ]
     },
     {
-      "order": 85,
+      "order": 86,
       "id": "nodes.san.initiator_iqn",
       "path": "nodes[].san.initiator_iqn",
       "step": "storage",
@@ -1719,7 +1745,7 @@
       "required": "conditional"
     },
     {
-      "order": 86,
+      "order": 87,
       "id": "networking.management.subnet",
       "path": "networking.management.subnet",
       "step": "network",
@@ -1734,7 +1760,7 @@
       "required": "when_applies"
     },
     {
-      "order": 87,
+      "order": 88,
       "id": "networking.management.gateway",
       "path": "networking.management.gateway",
       "step": "network",
@@ -1749,7 +1775,7 @@
       "required": "when_applies"
     },
     {
-      "order": 88,
+      "order": 89,
       "id": "networking.management.vlan_id",
       "path": "networking.management.vlan_id",
       "step": "network",
@@ -1764,7 +1790,7 @@
       "required": "conditional"
     },
     {
-      "order": 89,
+      "order": 90,
       "id": "networking.management.dns_servers",
       "path": "networking.management.dns_servers",
       "step": "network",
@@ -1779,7 +1805,7 @@
       "required": "when_applies"
     },
     {
-      "order": 90,
+      "order": 91,
       "id": "networking.management.ip_assignment",
       "path": "networking.management.ip_assignment",
       "step": "network",
@@ -1811,7 +1837,7 @@
       ]
     },
     {
-      "order": 91,
+      "order": 92,
       "id": "networking.management.provisioning_network",
       "path": "networking.management.provisioning_network",
       "step": "network",
@@ -1835,7 +1861,7 @@
       ]
     },
     {
-      "order": 92,
+      "order": 93,
       "id": "networking.management.provisioning_dhcp_range.start",
       "path": "networking.management.provisioning_dhcp_range.start",
       "step": "network",
@@ -1849,7 +1875,7 @@
       "required": "conditional"
     },
     {
-      "order": 93,
+      "order": 94,
       "id": "networking.management.provisioning_dhcp_range.end",
       "path": "networking.management.provisioning_dhcp_range.end",
       "step": "network",
@@ -1863,7 +1889,7 @@
       "required": "conditional"
     },
     {
-      "order": 94,
+      "order": 95,
       "id": "networking.management.use_dhcp",
       "path": "networking.management.use_dhcp",
       "step": "network",
@@ -1878,7 +1904,7 @@
       "required": "conditional"
     },
     {
-      "order": 95,
+      "order": 96,
       "id": "networking.management.infrastructure_pool.start",
       "path": "networking.management.infrastructure_pool.start",
       "step": "network",
@@ -1893,7 +1919,7 @@
       "required": "conditional"
     },
     {
-      "order": 96,
+      "order": 97,
       "id": "networking.management.infrastructure_pool.end",
       "path": "networking.management.infrastructure_pool.end",
       "step": "network",
@@ -1907,7 +1933,7 @@
       "required": "conditional"
     },
     {
-      "order": 97,
+      "order": 98,
       "id": "networking.ntp_servers",
       "path": "networking.ntp_servers",
       "step": "network",
@@ -1921,7 +1947,7 @@
       "required": "conditional"
     },
     {
-      "order": 98,
+      "order": 99,
       "id": "networking.intents",
       "path": "networking.intents",
       "step": "network",
@@ -1936,7 +1962,7 @@
       "required": "when_applies"
     },
     {
-      "order": 99,
+      "order": 100,
       "id": "networking.storage.switchless_links",
       "path": "networking.storage.switchless_links",
       "step": "network",
@@ -1961,7 +1987,7 @@
       ]
     },
     {
-      "order": 100,
+      "order": 101,
       "id": "networking.storage.tor_switches",
       "path": "networking.storage.tor_switches",
       "step": "network",
@@ -1984,7 +2010,7 @@
       ]
     },
     {
-      "order": 101,
+      "order": 102,
       "id": "networking.storage.layout",
       "path": "networking.storage.layout",
       "step": "network",
@@ -2008,7 +2034,7 @@
       ]
     },
     {
-      "order": 102,
+      "order": 103,
       "id": "networking.storage.auto_ip",
       "path": "networking.storage.auto_ip",
       "step": "network",
@@ -2023,7 +2049,7 @@
       "required": "conditional"
     },
     {
-      "order": 103,
+      "order": 104,
       "id": "networking.storage.networks",
       "path": "networking.storage.networks",
       "step": "network",
@@ -2062,7 +2088,7 @@
       ]
     },
     {
-      "order": 104,
+      "order": 105,
       "id": "networking.cluster_networks",
       "path": "networking.cluster_networks",
       "step": "network",
@@ -2103,7 +2129,7 @@
       ]
     },
     {
-      "order": 105,
+      "order": 106,
       "id": "networking.oob.subnet",
       "path": "networking.oob.subnet",
       "step": "network",
@@ -2116,7 +2142,7 @@
       "required": "conditional"
     },
     {
-      "order": 106,
+      "order": 107,
       "id": "networking.oob.gateway",
       "path": "networking.oob.gateway",
       "step": "network",
@@ -2129,7 +2155,7 @@
       "required": "conditional"
     },
     {
-      "order": 107,
+      "order": 108,
       "id": "networking.vlans",
       "path": "networking.vlans",
       "step": "network",
@@ -2167,7 +2193,7 @@
       ]
     },
     {
-      "order": 108,
+      "order": 109,
       "id": "networking.logical_networks",
       "path": "networking.logical_networks",
       "step": "network",
@@ -2205,7 +2231,7 @@
       ]
     },
     {
-      "order": 109,
+      "order": 110,
       "id": "identity.local_admin.username",
       "path": "identity.local_admin.username",
       "step": "identity",
@@ -2220,7 +2246,7 @@
       "required": "when_applies"
     },
     {
-      "order": 110,
+      "order": 111,
       "id": "identity.local_admin.password",
       "path": "identity.local_admin.password",
       "step": "identity",
@@ -2234,7 +2260,7 @@
       "required": "when_applies"
     },
     {
-      "order": 111,
+      "order": 112,
       "id": "identity.active_directory.domain_fqdn",
       "path": "identity.active_directory.domain_fqdn",
       "step": "identity",
@@ -2249,7 +2275,7 @@
       "required": "when_applies"
     },
     {
-      "order": 112,
+      "order": 113,
       "id": "identity.active_directory.netbios_name",
       "path": "identity.active_directory.netbios_name",
       "step": "identity",
@@ -2262,7 +2288,7 @@
       "required": "conditional"
     },
     {
-      "order": 113,
+      "order": 114,
       "id": "identity.active_directory.ou_path",
       "path": "identity.active_directory.ou_path",
       "step": "identity",
@@ -2277,7 +2303,7 @@
       "required": "when_applies"
     },
     {
-      "order": 114,
+      "order": 115,
       "id": "identity.active_directory.lcm_user.username",
       "path": "identity.active_directory.lcm_user.username",
       "step": "identity",
@@ -2292,7 +2318,7 @@
       "required": "when_applies"
     },
     {
-      "order": 115,
+      "order": 116,
       "id": "identity.active_directory.lcm_user.password",
       "path": "identity.active_directory.lcm_user.password",
       "step": "identity",
@@ -2306,7 +2332,7 @@
       "required": "when_applies"
     },
     {
-      "order": 116,
+      "order": 117,
       "id": "identity.active_directory.domain_controllers",
       "path": "identity.active_directory.domain_controllers",
       "step": "identity",
@@ -2320,7 +2346,7 @@
       "required": "conditional"
     },
     {
-      "order": 117,
+      "order": 118,
       "id": "identity.active_directory.security_groups",
       "path": "identity.active_directory.security_groups",
       "step": "identity",
@@ -2346,7 +2372,7 @@
       ]
     },
     {
-      "order": 118,
+      "order": 119,
       "id": "identity.active_directory.forest_functional_level",
       "path": "identity.active_directory.forest_functional_level",
       "step": "identity",
@@ -2370,7 +2396,7 @@
       ]
     },
     {
-      "order": 119,
+      "order": 120,
       "id": "identity.active_directory.domain_functional_level",
       "path": "identity.active_directory.domain_functional_level",
       "step": "identity",
@@ -2394,7 +2420,7 @@
       ]
     },
     {
-      "order": 120,
+      "order": 121,
       "id": "identity.active_directory.dns_forwarders",
       "path": "identity.active_directory.dns_forwarders",
       "step": "identity",
@@ -2408,7 +2434,7 @@
       "required": "conditional"
     },
     {
-      "order": 121,
+      "order": 122,
       "id": "identity.local_identity.dns_server_config",
       "path": "identity.local_identity.dns_server_config",
       "step": "identity",
@@ -2434,7 +2460,7 @@
       ]
     },
     {
-      "order": 122,
+      "order": 123,
       "id": "identity.local_identity.dns_zone",
       "path": "identity.local_identity.dns_zone",
       "step": "identity",
@@ -2448,7 +2474,7 @@
       "required": "when_applies"
     },
     {
-      "order": 123,
+      "order": 124,
       "id": "identity.local_identity.dns_forwarders",
       "path": "identity.local_identity.dns_forwarders",
       "step": "identity",
@@ -2461,7 +2487,7 @@
       "required": "when_applies"
     },
     {
-      "order": 124,
+      "order": 125,
       "id": "identity.entra.groups",
       "path": "identity.entra.groups",
       "step": "identity",
@@ -2493,7 +2519,7 @@
       ]
     },
     {
-      "order": 125,
+      "order": 126,
       "id": "cluster.name",
       "path": "cluster.name",
       "step": "cluster",
@@ -2507,7 +2533,7 @@
       "required": "when_applies"
     },
     {
-      "order": 126,
+      "order": 127,
       "id": "cluster.naming_prefix",
       "path": "cluster.naming_prefix",
       "step": "cluster",
@@ -2520,7 +2546,7 @@
       "required": "conditional"
     },
     {
-      "order": 127,
+      "order": 128,
       "id": "cluster.witness.type",
       "path": "cluster.witness.type",
       "step": "cluster",
@@ -2549,7 +2575,7 @@
       ]
     },
     {
-      "order": 128,
+      "order": 129,
       "id": "cluster.witness.storage_account",
       "path": "cluster.witness.storage_account",
       "step": "cluster",
@@ -2563,7 +2589,7 @@
       "required": "when_applies"
     },
     {
-      "order": 129,
+      "order": 130,
       "id": "cluster.witness.path",
       "path": "cluster.witness.path",
       "step": "cluster",
@@ -2577,7 +2603,7 @@
       "required": "when_applies"
     },
     {
-      "order": 130,
+      "order": 131,
       "id": "cluster.key_vault.name",
       "path": "cluster.key_vault.name",
       "step": "cluster",
@@ -2592,7 +2618,7 @@
       "required": "when_applies"
     },
     {
-      "order": 131,
+      "order": 132,
       "id": "cluster.key_vault.create_new",
       "path": "cluster.key_vault.create_new",
       "step": "cluster",
@@ -2605,7 +2631,7 @@
       "required": "conditional"
     },
     {
-      "order": 132,
+      "order": 133,
       "id": "cluster.diagnostics.storage_account",
       "path": "cluster.diagnostics.storage_account",
       "step": "cluster",
@@ -2618,7 +2644,7 @@
       "required": "conditional"
     },
     {
-      "order": 133,
+      "order": 134,
       "id": "cluster.deployment_mode",
       "path": "cluster.deployment_mode",
       "step": "cluster",
@@ -2641,7 +2667,7 @@
       ]
     },
     {
-      "order": 134,
+      "order": 135,
       "id": "deployment.events_directory",
       "path": "deployment.events_directory",
       "step": "cluster",
@@ -2655,7 +2681,7 @@
       "required": "conditional"
     },
     {
-      "order": 135,
+      "order": 136,
       "id": "networking.outbound.proxy.url",
       "path": "networking.outbound.proxy.url",
       "step": "outbound",
@@ -2669,7 +2695,7 @@
       "required": "when_applies"
     },
     {
-      "order": 136,
+      "order": 137,
       "id": "networking.outbound.proxy.bypass",
       "path": "networking.outbound.proxy.bypass",
       "step": "outbound",
@@ -2683,7 +2709,7 @@
       "required": "conditional"
     },
     {
-      "order": 137,
+      "order": 138,
       "id": "networking.outbound.arc_gateway.name",
       "path": "networking.outbound.arc_gateway.name",
       "step": "outbound",
@@ -2698,7 +2724,7 @@
       "required": "when_applies"
     },
     {
-      "order": 138,
+      "order": 139,
       "id": "networking.outbound.private_path.transport",
       "path": "networking.outbound.private_path.transport",
       "step": "outbound",
@@ -2722,7 +2748,7 @@
       ]
     },
     {
-      "order": 139,
+      "order": 140,
       "id": "networking.outbound.private_path.virtual_network",
       "path": "networking.outbound.private_path.virtual_network",
       "step": "outbound",
@@ -2735,7 +2761,7 @@
       "required": "when_applies"
     },
     {
-      "order": 140,
+      "order": 141,
       "id": "networking.outbound.private_path.firewall_private_ip",
       "path": "networking.outbound.private_path.firewall_private_ip",
       "step": "outbound",
@@ -2748,7 +2774,7 @@
       "required": "when_applies"
     },
     {
-      "order": 141,
+      "order": 142,
       "id": "networking.outbound.private_path.firewall_port",
       "path": "networking.outbound.private_path.firewall_port",
       "step": "outbound",
@@ -2761,7 +2787,7 @@
       "required": "when_applies"
     },
     {
-      "order": 142,
+      "order": 143,
       "id": "provisioning.os_version",
       "path": "provisioning.os_version",
       "step": "provisioning",
@@ -2775,7 +2801,7 @@
       "required": "when_applies"
     },
     {
-      "order": 143,
+      "order": 144,
       "id": "provisioning.iso.image_source",
       "path": "provisioning.iso.image_source",
       "step": "provisioning",
@@ -2798,7 +2824,7 @@
       ]
     },
     {
-      "order": 144,
+      "order": 145,
       "id": "provisioning.simplified.site_name",
       "path": "provisioning.simplified.site_name",
       "step": "provisioning",
@@ -2812,7 +2838,7 @@
       "required": "when_applies"
     },
     {
-      "order": 145,
+      "order": 146,
       "id": "provisioning.simplified.maintenance_iso",
       "path": "provisioning.simplified.maintenance_iso",
       "step": "provisioning",
@@ -2826,7 +2852,7 @@
       "required": "when_applies"
     },
     {
-      "order": 146,
+      "order": 147,
       "id": "provisioning.simplified.admin.username",
       "path": "provisioning.simplified.admin.username",
       "step": "provisioning",
@@ -2839,7 +2865,7 @@
       "required": "when_applies"
     },
     {
-      "order": 147,
+      "order": 148,
       "id": "provisioning.simplified.admin.password",
       "path": "provisioning.simplified.admin.password",
       "step": "provisioning",
@@ -2853,7 +2879,7 @@
       "required": "when_applies"
     },
     {
-      "order": 148,
+      "order": 149,
       "id": "provisioning.simplified.media_share.name",
       "path": "provisioning.simplified.media_share.name",
       "step": "provisioning",
@@ -2867,7 +2893,7 @@
       "required": "when_applies"
     },
     {
-      "order": 149,
+      "order": 150,
       "id": "provisioning.simplified.media_share.host",
       "path": "provisioning.simplified.media_share.host",
       "step": "provisioning",
@@ -2881,7 +2907,7 @@
       "required": "conditional"
     },
     {
-      "order": 150,
+      "order": 151,
       "id": "provisioning.simplified.media_share.host_adapter",
       "path": "provisioning.simplified.media_share.host_adapter",
       "step": "provisioning",
@@ -2894,7 +2920,7 @@
       "required": "conditional"
     },
     {
-      "order": 151,
+      "order": 152,
       "id": "security.level",
       "path": "security.level",
       "step": "security",
@@ -2920,7 +2946,7 @@
       ]
     },
     {
-      "order": 152,
+      "order": 153,
       "id": "security.drift_control",
       "path": "security.drift_control",
       "step": "security",
@@ -2934,7 +2960,7 @@
       "required": "conditional"
     },
     {
-      "order": 153,
+      "order": 154,
       "id": "security.credential_guard",
       "path": "security.credential_guard",
       "step": "security",
@@ -2948,7 +2974,7 @@
       "required": "conditional"
     },
     {
-      "order": 154,
+      "order": 155,
       "id": "security.smb_signing",
       "path": "security.smb_signing",
       "step": "security",
@@ -2962,7 +2988,7 @@
       "required": "conditional"
     },
     {
-      "order": 155,
+      "order": 156,
       "id": "security.smb_cluster_encryption",
       "path": "security.smb_cluster_encryption",
       "step": "security",
@@ -2976,7 +3002,7 @@
       "required": "conditional"
     },
     {
-      "order": 156,
+      "order": 157,
       "id": "security.bitlocker_boot_volume",
       "path": "security.bitlocker_boot_volume",
       "step": "security",
@@ -2990,7 +3016,7 @@
       "required": "conditional"
     },
     {
-      "order": 157,
+      "order": 158,
       "id": "security.bitlocker_data_volumes",
       "path": "security.bitlocker_data_volumes",
       "step": "security",
@@ -3004,7 +3030,7 @@
       "required": "conditional"
     },
     {
-      "order": 158,
+      "order": 159,
       "id": "security.wdac",
       "path": "security.wdac",
       "step": "security",
@@ -3018,7 +3044,7 @@
       "required": "conditional"
     },
     {
-      "order": 159,
+      "order": 160,
       "id": "disconnected.role",
       "path": "disconnected.role",
       "step": "disconnected",
@@ -3044,7 +3070,7 @@
       ]
     },
     {
-      "order": 160,
+      "order": 161,
       "id": "disconnected.domain_suffix",
       "path": "disconnected.domain_suffix",
       "step": "disconnected",
@@ -3057,7 +3083,7 @@
       "required": "when_applies"
     },
     {
-      "order": 161,
+      "order": 162,
       "id": "disconnected.ingress.ip_address",
       "path": "disconnected.ingress.ip_address",
       "step": "disconnected",
@@ -3070,7 +3096,7 @@
       "required": "when_applies"
     },
     {
-      "order": 162,
+      "order": 163,
       "id": "disconnected.management.ip_address",
       "path": "disconnected.management.ip_address",
       "step": "disconnected",
@@ -3083,7 +3109,7 @@
       "required": "when_applies"
     },
     {
-      "order": 163,
+      "order": 164,
       "id": "disconnected.dns_server",
       "path": "disconnected.dns_server",
       "step": "disconnected",
@@ -3096,7 +3122,7 @@
       "required": "when_applies"
     },
     {
-      "order": 164,
+      "order": 165,
       "id": "disconnected.identity.authority",
       "path": "disconnected.identity.authority",
       "step": "disconnected",
@@ -3110,7 +3136,7 @@
       "required": "when_applies"
     },
     {
-      "order": 165,
+      "order": 166,
       "id": "disconnected.identity.ldap_server",
       "path": "disconnected.identity.ldap_server",
       "step": "disconnected",
@@ -3123,7 +3149,7 @@
       "required": "when_applies"
     },
     {
-      "order": 166,
+      "order": 167,
       "id": "disconnected.internal_ca",
       "path": "disconnected.internal_ca",
       "step": "disconnected",
@@ -3136,7 +3162,7 @@
       "required": "conditional"
     },
     {
-      "order": 167,
+      "order": 168,
       "id": "sdn.enabled",
       "path": "sdn.enabled",
       "step": "operations",
@@ -3151,7 +3177,7 @@
       "required": "conditional"
     },
     {
-      "order": 168,
+      "order": 169,
       "id": "operations.update_method",
       "path": "operations.update_method",
       "step": "operations",
@@ -3174,7 +3200,7 @@
       ]
     },
     {
-      "order": 169,
+      "order": 170,
       "id": "operations.monitoring.enabled",
       "path": "operations.monitoring.enabled",
       "step": "operations",
@@ -3188,7 +3214,7 @@
       "required": "conditional"
     },
     {
-      "order": 170,
+      "order": 171,
       "id": "operations.monitoring.log_analytics_workspace",
       "path": "operations.monitoring.log_analytics_workspace",
       "step": "operations",
@@ -3201,7 +3227,7 @@
       "required": "when_applies"
     },
     {
-      "order": 171,
+      "order": 172,
       "id": "operations.monitoring.workspace_resource_group",
       "path": "operations.monitoring.workspace_resource_group",
       "step": "operations",
@@ -3214,7 +3240,7 @@
       "required": "when_applies"
     },
     {
-      "order": 172,
+      "order": 173,
       "id": "operations.notifications.emails",
       "path": "operations.notifications.emails",
       "step": "operations",
@@ -3227,7 +3253,7 @@
       "required": "conditional"
     },
     {
-      "order": 173,
+      "order": 174,
       "id": "operations.backup.enabled",
       "path": "operations.backup.enabled",
       "step": "operations",
@@ -3240,7 +3266,7 @@
       "required": "conditional"
     },
     {
-      "order": 174,
+      "order": 175,
       "id": "operations.backup.approach",
       "path": "operations.backup.approach",
       "step": "operations",
@@ -3267,7 +3293,7 @@
       ]
     },
     {
-      "order": 175,
+      "order": 176,
       "id": "operations.backup.solution",
       "path": "operations.backup.solution",
       "step": "operations",
@@ -3280,7 +3306,7 @@
       "required": "when_applies"
     },
     {
-      "order": 176,
+      "order": 177,
       "id": "operations.disaster_recovery.method",
       "path": "operations.disaster_recovery.method",
       "step": "operations",
@@ -3308,7 +3334,7 @@
       ]
     },
     {
-      "order": 177,
+      "order": 178,
       "id": "operations.disaster_recovery.recovery_vault",
       "path": "operations.disaster_recovery.recovery_vault",
       "step": "operations",
@@ -3321,7 +3347,7 @@
       "required": "when_applies"
     },
     {
-      "order": 178,
+      "order": 179,
       "id": "operations.disaster_recovery.target_rpo_minutes",
       "path": "operations.disaster_recovery.target_rpo_minutes",
       "step": "operations",
@@ -3334,7 +3360,7 @@
       "required": "conditional"
     },
     {
-      "order": 179,
+      "order": 180,
       "id": "operations.disaster_recovery.target_rto_minutes",
       "path": "operations.disaster_recovery.target_rto_minutes",
       "step": "operations",
@@ -3347,7 +3373,7 @@
       "required": "conditional"
     },
     {
-      "order": 180,
+      "order": 181,
       "id": "operations.licensing.azure_hybrid_benefit",
       "path": "operations.licensing.azure_hybrid_benefit",
       "step": "operations",
@@ -3360,7 +3386,7 @@
       "required": "conditional"
     },
     {
-      "order": 181,
+      "order": 182,
       "id": "network_devices",
       "path": "network_devices",
       "step": "devices",
@@ -3536,7 +3562,7 @@
       ]
     },
     {
-      "order": 182,
+      "order": 183,
       "id": "landing_zone.subscriptions",
       "path": "landing_zone.subscriptions",
       "step": "landing-zone",
@@ -3598,7 +3624,7 @@
       ]
     },
     {
-      "order": 183,
+      "order": 184,
       "id": "landing_zone.resource_groups",
       "path": "landing_zone.resource_groups",
       "step": "landing-zone",
@@ -3634,7 +3660,7 @@
       ]
     },
     {
-      "order": 184,
+      "order": 185,
       "id": "landing_zone.networks",
       "path": "landing_zone.networks",
       "step": "landing-zone",
@@ -3681,7 +3707,7 @@
       ]
     },
     {
-      "order": 185,
+      "order": 186,
       "id": "landing_zone.virtual_machines",
       "path": "landing_zone.virtual_machines",
       "step": "landing-zone",
@@ -3744,7 +3770,7 @@
       ]
     },
     {
-      "order": 186,
+      "order": 187,
       "id": "landing_zone.log_analytics.name",
       "path": "landing_zone.log_analytics.name",
       "step": "landing-zone",
@@ -3757,7 +3783,7 @@
       "required": "conditional"
     },
     {
-      "order": 187,
+      "order": 188,
       "id": "devops.platform",
       "path": "devops.platform",
       "step": "devops",
@@ -3784,7 +3810,7 @@
       ]
     },
     {
-      "order": 188,
+      "order": 189,
       "id": "devops.organization",
       "path": "devops.organization",
       "step": "devops",
@@ -3797,7 +3823,7 @@
       "required": "conditional"
     },
     {
-      "order": 189,
+      "order": 190,
       "id": "devops.runner.name",
       "path": "devops.runner.name",
       "step": "devops",
@@ -3810,7 +3836,7 @@
       "required": "conditional"
     },
     {
-      "order": 190,
+      "order": 191,
       "id": "devops.runner.type",
       "path": "devops.runner.type",
       "step": "devops",

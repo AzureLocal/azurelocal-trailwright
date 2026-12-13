@@ -29,7 +29,7 @@ State of the list below on the day this page was written. "Asked" means a Trailw
 | Which port is the management port | the port with role `management` | Yes (MAC) | **Yes** (a suggestion you confirm) | |
 | Provisioning network and its DHCP range | `networking.management.provisioning_network`, `provisioning_dhcp_range` | Yes (simplified provisioning; required while the deployment uses static addresses, the toolkit's AZL-078) | No | |
 | Maintenance address | `nodes[].maintenance_address` | No | No | Not asked (ZTP scans when empty) |
-| GPUs: present, model, count per machine | `hardware.gpu.enabled`, `model`, `count_per_node` | Yes | **Yes** (Get-HardwareInventory.ps1 compares them with the BMC) | GPU mode (DDA or GPU-P) has no key in schema 5.6.35: not asked |
+| GPUs: present, model, count per machine | `hardware.gpu.enabled`, `model`, `count_per_node` | Yes | **Yes** (Get-HardwareInventory.ps1 compares them with the BMC) | `hardware.gpu.mode` (DDA or GPU-P, schema 5.6.43) is asked when the machines have GPUs; the toolkit does not read it yet |
 | Management network: subnet, gateway, VLAN, DNS, NTP | `networking.management.*`, `networking.ntp_servers` | Yes | No | `static_method`, `site_ip_range` not asked |
 | Infrastructure IP pool | `networking.management.infrastructure_pool.*` | Yes | No | |
 | Intents, storage networks, VLANs, QoS and adapter overrides | `networking.intents[]`, `networking.storage.*`, `networking.vlans[]` | Yes (overrides: a switch, not the values) | No | |

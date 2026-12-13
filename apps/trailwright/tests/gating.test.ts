@@ -27,6 +27,17 @@ describe('GPU questions (issue 25)', () => {
     expect(doc(off).hardware?.gpu?.model).toBeUndefined();
   });
 
+  it('asks the GPU mode only when the machines have GPUs, offers the schema enum, and writes it', () => {
+    const base = createExampleProject();
+    expect(asked(base, 'hardware.gpu.mode').every((a) => !a.applies)).toBe(true);
+    const gpu = withAnswers(base, { hardware: { gpu: { enabled: true, model: 'GPU model', count_per_node: 2, mode: 'GPU-P' } } });
+    const q = asked(gpu, 'hardware.gpu.mode').find((a) => a.applies);
+    expect(q?.question.options?.map((o) => o.value)).toEqual(['DDA', 'GPU-P']);
+    expect(doc(gpu).hardware?.gpu).toEqual({ enabled: true, model: 'GPU model', count_per_node: 2, mode: 'GPU-P' });
+    const off = withAnswers(base, { hardware: { gpu: { enabled: false, mode: 'DDA' } } });
+    expect(doc(off).hardware?.gpu?.mode).toBeUndefined();
+  });
+
   it('rejects a count that is not a whole number', () => {
     const bad = withAnswers(createExampleProject(), { hardware: { gpu: { enabled: true, count_per_node: -1 } } });
     expect(asked(bad, 'hardware.gpu.count_per_node').some((a) => a.problem)).toBe(true);

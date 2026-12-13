@@ -48,6 +48,9 @@ export const operationsQuestions: Question[] = [
       { key: 'role', label: 'Role', kind: 'select', options: ['primary', 'secondary', 'standalone'].map((v) => ({ value: v, label: v })) },
       { key: 'vendor', label: 'Vendor', kind: 'text' },
       { key: 'model', label: 'Model', kind: 'text' },
+      { key: 'serial_number', label: 'Serial number', kind: 'text' },
+      { key: 'firmware_version', label: 'Firmware version, as found', kind: 'text' },
+      { key: 'mtu', label: 'MTU (jumbo frames: 9216)', kind: 'number' },
     ],
   },
 

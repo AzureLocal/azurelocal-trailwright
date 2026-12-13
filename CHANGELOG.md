@@ -5,6 +5,7 @@ All notable changes to Azure Local Trailwright are recorded here. The format fol
 ## [Unreleased]
 
 ### Changed
+- **Switch inventory and the SAN inventory** (issue 28, in part). The network devices table records each device's serial number, firmware version as found and MTU besides host name, type, role, vendor and model, and writes them to `network_devices[]`. The SAN inventory (array, iSCSI targets, Fibre Channel fabrics and target WWPNs, each machine's initiator name) is asked for SAN designs only (added with issue 24). The readiness checks of the Site Assessment page (functional levels, DNS zones, firewall status, RDMA, DCB, PFC and ETS, ISL or VLT, port mapping, Fibre Channel zoning) are not asked yet; see the report on the issue.
 - **Defaults and layout** (issue 27). A new design starts with the management and compute intent and a storage intent (the catalog suggests one or two intents for the topology on an imported file); a new VLAN row has no name and no ID (a nameless VLAN is left out of `infrastructure.yml`); the identity that runs the automation is asked on the Instance step, where the deployment is, not on Azure resources. The machine model list for simplified provisioning was checked against Microsoft Learn (same five models); newer models are not on Learn's list either, so Other hardware is the answer for them (noted in the user guide).
 
 ### Added

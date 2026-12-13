@@ -151,3 +151,17 @@ describe('defaults and layout (issue 27)', () => {
     expect(doc(p).networking?.vlans?.every((v) => !!v.name)).toBe(true);
   });
 });
+
+describe('switch inventory (issue 28)', () => {
+  it('writes the firmware, serial number and MTU of a network device', () => {
+    const p = withAnswers(createExampleProject(), { network_devices: [{ hostname: 'sw-example-01', type: 'switch', vendor: 'Vendor', model: 'Model', serial_number: 'SN0001', firmware_version: '1.2.3', mtu: 9216 }] });
+    expect(doc(p).network_devices?.[0]).toMatchObject({ hostname: 'sw-example-01', serial_number: 'SN0001', firmware_version: '1.2.3', mtu: 9216 });
+  });
+
+  it('asks the SAN inventory only for a SAN design', () => {
+    for (const id of ['storage.san.array.vendor', 'storage.san.iscsi.targets', 'nodes.san.initiator_iqn']) {
+      expect(asked(createExampleProject(), id).every((a) => !a.applies), id).toBe(true);
+    }
+    expect(asked(sample('disaggregated SAN'), 'storage.san.iscsi.targets').some((a) => a.applies)).toBe(true);
+  });
+});

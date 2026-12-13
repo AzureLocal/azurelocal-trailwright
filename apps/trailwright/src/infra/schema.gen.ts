@@ -258,6 +258,86 @@ export interface AzureLocalInfrastructureYml {
          */
         roles: [string, ...string[]];
       }[];
+      /**
+       * Schema 5.6.41. Service principal only, and the preferred credential: a federated identity credential (OpenID Connect, no secret to keep) on the app registration. New-AzureLocalDeploymentServicePrincipal.ps1 -CredentialType FederatedCredential creates it. Issuer, subject and audience must match, character for character, what the pipeline's token carries. GitHub Actions: issuer https://token.actions.githubusercontent.com, subject repo:<owner>/<repo>:ref:refs/heads/<branch> for a branch, or repo:<owner>/<repo>:environment:<environment> for an environment (the two differ; one credential matches one subject). GitLab: issuer https://<gitlab host> (an external issuer in Entra), subject project_path:<group>/<project>:ref_type:branch:ref:<branch>, audience set by the id_tokens block of the job (aud). Scope the subject to one repository and one branch or environment, and never share the identity across environments.
+       */
+      federated_credential?: {
+        /**
+         * Name of the federated credential on the app registration (3 to 120 characters: letters, digits, hyphen, underscore).
+         */
+        name?: string;
+        /**
+         * The OpenID Connect issuer URL of the token (https, no trailing slash).
+         */
+        issuer?: string;
+        /**
+         * The subject claim the token must carry (see federated_credential for the GitHub and GitLab forms). Matched exactly.
+         */
+        subject?: string;
+        /**
+         * The audience (aud) claim the token must carry. Entra's default is api://AzureADTokenExchange; GitLab sets it in the job's id_tokens block.
+         */
+        audience?: string;
+      };
+      /**
+       * Schema 5.6.41. Service principal only, the fallback when the pipeline cannot use a federated credential: a certificate that New-AzureLocalDeploymentServicePrincipal.ps1 -CredentialType Certificate creates in a platform Key Vault (a vault of key_vaults) and registers, public part only, on the app registration. A client secret is never created. Key Vault alone does not solve bootstrap: the machine that signs in still needs a safe way to obtain the private key (an exportable PFX it is allowed to read once and import into its certificate store as non-exportable; the signed-in identity that reads it needs Key Vault Secrets User on the certificate). Set certificate_thumbprint to the thumbprint it imports.
+       */
+      certificate?: {
+        /**
+         * Name of the platform Key Vault (an entry of key_vaults) that holds the certificate.
+         */
+        key_vault?: string;
+        /**
+         * Name of the certificate in the vault (1 to 127 letters, digits and hyphens).
+         */
+        name?: string;
+        /**
+         * How long the certificate is valid, in months (1 to 24; short on purpose).
+         */
+        validity_months?: number;
+      };
+    };
+    /**
+     * Schema 5.6.41. The identity that registers the machines with Azure Arc (Invoke-AzStackHciArcInitialization -ArmAccessToken), kept separate from azure.automation_identity, which runs the deployment and the post-deployment work. Set-DeploymentRoleAssignments.ps1 -RoleSet ArcRegistration assigns it Azure Connected Machine Onboarding and Azure Connected Machine Resource Administrator on the cluster resource group. With simplified provisioning (ZTP) the deployment identity does not register machines, so this identity is only needed for the manual Arc registration route.
+     */
+    arc_registration_identity?: {
+      /**
+       * Display name of the user or service principal.
+       */
+      name?: string;
+      /**
+       * Object ID (GUID) of the user or service principal in Microsoft Entra ID. Not a secret.
+       */
+      object_id?: string;
+      /**
+       * User or ServicePrincipal. Passed explicitly on the role assignment (Learn: Understand Azure role assignments).
+       */
+      principal_type?: 'User' | 'ServicePrincipal';
+    };
+    /**
+     * Schema 5.6.41. The Azure roles Set-DeploymentRoleAssignments.ps1 assigns, one list per role set. Each key is optional: when it is absent the script uses the default named here, with the source of each role. Least privilege: list only what the identity needs. The identity that RUNS the assignment script needs Role Based Access Control Administrator or User Access Administrator at the scope; the roles below do not grant Microsoft.Authorization/roleAssignments/write.
+     */
+    role_sets?: {
+      /**
+       * Resource group scope. Default: Azure Stack HCI Administrator, Reader, Key Vault Data Access Administrator, Key Vault Secrets Officer, Key Vault Contributor, Storage Account Contributor (Learn: Assign required permissions for Azure Local deployment).
+       */
+      deployment?: string[];
+      /**
+       * Subscription scope, for the ARM template route, which creates and assigns the resource permissions itself. Default: Contributor, User Access Administrator (Learn: Review deployment prerequisites, Deploy Azure Local via ARM template).
+       */
+      deployment_subscription?: string[];
+      /**
+       * Resource group scope, for azure.arc_registration_identity. Default: Azure Connected Machine Onboarding, Azure Connected Machine Resource Administrator (Learn: Assign required permissions for Azure Local deployment, Arc registration).
+       */
+      arc_registration?: string[];
+      /**
+       * Subscription scope, for the Arc Resource Bridge deployment service principal (arbDeploymentAppId). Default: Contributor, Reader, Azure Connected Machine Onboarding, Azure Connected Machine Resource Administrator, Key Vault Secrets Officer, User Access Administrator (Azure Verified Module Microsoft.AzureStackHCI/clusters, README).
+       */
+      arb_deployment?: string[];
+      /**
+       * Resource group scope, for the Azure Local resource provider service principal (application 1412d89f-b8a8-4111-b4fd-e82905cbd85d, looked up by that ID). Default: Azure Connected Machine Resource Manager (Azure Verified Module Microsoft.AzureStackHCI/clusters, README).
+       */
+      hci_resource_provider?: string[];
     };
   };
   /**
@@ -1099,7 +1179,7 @@ export interface AzureLocalInfrastructureYml {
        */
       arc_gateway?: {
         /**
-         * Name of the Azure Arc gateway resource (Azure public cloud only; not supported with simplified machine provisioning in the preview).
+         * Name of the Azure Arc gateway resource (Azure public cloud only). Simplified machine provisioning (ZTP) supports the Arc gateway: ZTP passes it to the machines, so the same resource serves both the manual and the ZTP route.
          */
         name: string;
         /**
@@ -1246,6 +1326,23 @@ export interface AzureLocalInfrastructureYml {
         username: string;
         /**
          * A Key Vault secret reference. The toolkit reads it on the machine that runs the OS configuration, passes it to the node as a secret and never writes it to disk, a log, the event feed or the report. (since 5.5)
+         */
+        password: string;
+      };
+      /**
+       * Schema 5.6.42. Optional. The emergency (break-glass) account of the instance, created in the OU by New-ADAccounts.ps1 (Part 3, Phase 01, Task 04): enabled, with the password set never to expire and the user unable to change it. The logon name (sAMAccountName) can be at most 20 characters, so a name that carries the cluster id will not fit as a logon name: give a short form in username and keep the long form (for example adm-AzureLocal-BreakGlass-<clusterId>) in display_name.
+       */
+      break_glass_account?: {
+        /**
+         * Schema 5.6.42. The logon name: a name, NETBIOS\name or name@domain. The name part is the sAMAccountName: 1 to 20 characters, none of the characters Microsoft lists (Microsoft Learn: Naming conventions in Active Directory).
+         */
+        username: string;
+        /**
+         * Schema 5.6.42. The display name of the account, where the long form of the name goes (it has no 20 character limit). Empty: the logon name.
+         */
+        display_name?: string;
+        /**
+         * Schema 5.6.42. A secret reference (keyvault://, env://, file:// or command://) to the account's password, generated and stored in the platform vault by the operator beforehand. The script reads it in memory and never generates, shows or stores it.
          */
         password: string;
       };

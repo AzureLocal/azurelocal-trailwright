@@ -5,7 +5,10 @@ import { usesS2d, usesSan } from '../rules/types';
 import { cidrOf } from './clusterFacts';
 import { sanNetworkList, storageNetworkList, witnessTypeFor, zoneNameOf } from './createCluster';
 import { slug } from './types';
-import { withAnswers } from '../questions/answers';
+import { getAt, setAt } from '../infra/path';
+import { regionValues } from '../model/regions';
+import { fillFrom, withAnswers } from '../questions/answers';
+import { unownedPart } from '../questions/ownership';
 
 // infrastructure.yml in the layout of the Azure Local Toolkit's schema 5 (azurelocal-toolkit config/variables, vendored at
 // src/infra/infrastructure.schema.json; SCHEMA_VERSION is the version of that copy). The key names and the nesting are the
@@ -67,7 +70,25 @@ function known<T>(value: T): T {
 }
 
 // The Key Vault of the instance, which holds the deployment's secrets.
-const vaultOf = (p: P): string => text(p.landingZone.keyVaultName) || text(p.identity.keyVaultName);
+// A file opened with import names the vault its references read from (key_vaults[0]), which can be another vault than the one the instance
+// creates (cluster.key_vault): the imported entry is kept in the answers and used here.
+const answeredVault = (p: P): Record<string, unknown> | undefined => {
+  const first = (p.answers as { key_vaults?: unknown }).key_vaults;
+  const v = Array.isArray(first) ? (first[0] as unknown) : undefined;
+  return v && typeof v === 'object' && typeof (v as { name?: unknown }).name === 'string' && text((v as { name: string }).name) ? (v as Record<string, unknown>) : undefined;
+};
+const vaultOf = (p: P): string => text(answeredVault(p)?.name as string | undefined) || text(p.landingZone.keyVaultName) || text(p.identity.keyVaultName);
+// The vault the instance creates: the design's own Key Vault name, else the vault of the references.
+const instanceVaultOf = (p: P): string => text(p.landingZone.keyVaultName) || vaultOf(p);
+const subscriptionsOf = (p: P): Draft['landing_zone'] => {
+  const lz = p.landingZone;
+  const listed = ((p.answers as { landing_zone?: { subscriptions?: unknown } }).landing_zone?.subscriptions as Record<string, unknown>[] | undefined) ?? [];
+  if (!text(lz.subscriptionName)) return listed.length ? ({ subscriptions: listed } as Draft['landing_zone']) : undefined;
+  const mine = { name: text(lz.subscriptionName), id: lz.subscriptionId, role: 'azure_local' as const };
+  const at = listed.findIndex((l) => l.role === 'azure_local');
+  const subscriptions = at >= 0 ? listed.map((l, i) => (i === at ? { ...l, ...mine } : l)) : [...listed, mine];
+  return { subscriptions } as Draft['landing_zone'];
+};
 // The instance name, as the ARM parameters take it.
 const clusterNameOf = (p: P): string => text(p.landingZone.instanceName) || slug(p.meta.name);
 // environment.name is the project name as lowercase letters, digits and hyphens, at most 41 characters. A project without a name has none.
@@ -362,6 +383,24 @@ function disconnected(p: P): Draft['disconnected'] {
   };
 }
 
+// What the screens hold only in part and an opened file gives in full: the cluster networks of a SAN design (the ports are on the cards),
+// the logical networks (the screens hold them only when SDN is on) and the LUN identifiers. The file's entries fill in what the design
+// does not give, entry by entry.
+const CARRIED: { path: string; when: (p: P, out: Draft) => boolean }[] = [
+  { path: 'networking.cluster_networks', when: (p) => usesSan(p) },
+  { path: 'networking.logical_networks', when: () => true },
+  { path: 'storage.san.luns', when: (p, out) => usesSan(p) && !!out.storage?.san },
+];
+function carried(p: P, out: Draft): Draft {
+  let result = out;
+  for (const c of CARRIED) {
+    const given = getAt(p.answers, c.path);
+    if (!Array.isArray(given) || !c.when(p, out)) continue;
+    result = setAt(result, c.path, known(fillFrom(getAt(result, c.path), given)));
+  }
+  return result;
+}
+
 // The document, before the keys the design does not know are left out. Section order follows the toolkit's master template.
 export function buildInfrastructure(p: Project): Draft {
   const lz = p.landingZone;
@@ -372,18 +411,18 @@ export function buildInfrastructure(p: Project): Draft {
   const doc: Draft = {
     _metadata: { schema_version: SCHEMA_VERSION, scope: 'trailwright', file_version: '1.0.0', generated_by: 'azurelocal-trailwright', notes: `Written against the toolkit variables registry ${REGISTRY_VERSION}.` },
     scenario: scenario(p),
-    site: { customer: p.project.customer, time_zone: p.provisioning.osInstall === 'simplified' ? p.provisioning.timeZone : undefined, code: p.project.siteCode, name: p.project.siteName, owner: p.project.owner },
+    site: { customer: p.project.customer, time_zone: p.provisioning.timeZone, code: p.project.siteCode, name: p.project.siteName, owner: p.project.owner },
     environment: { name: environmentNameOf(p), type: p.project.environmentType === '' ? undefined : p.project.environmentType },
     azure: { tenant_id: lz.tenantId, location: lz.region, subscription_id: lz.subscriptionId, resource_group: lz.resourceGroup, hci_resource_provider_object_id: lz.hciResourceProviderObjectId, custom_location: lz.customLocation },
     // The vault the references in this file name: it holds the secrets that are read before the deployment, so it exists first (see create_new of cluster.key_vault below).
-    ...(vault && text(lz.subscriptionId) && text(lz.resourceGroup) ? { key_vaults: [{ name: vault, subscription_id: text(lz.subscriptionId), resource_group: text(lz.resourceGroup), purpose: 'deployment' }] } : {}),
+    ...(vault && text(lz.subscriptionId) && (text(lz.resourceGroup) || answeredVault(p)) ? { key_vaults: [{ name: vault, subscription_id: text(lz.subscriptionId), resource_group: text(answeredVault(p)?.resource_group as string | undefined) || text(lz.resourceGroup), purpose: text(answeredVault(p)?.purpose as string | undefined) || 'deployment' }] } : {}),
     cluster: {
       name: clusterNameOf(p),
       naming_prefix: lz.namingPrefix,
       witness: fileShare ? { type: 'file_share', path: p.hardware.witnessPath } : cloud ? { type: 'cloud', storage_account: lz.witnessStorageAccount } : { type: 'none' },
       // The cluster deployment creates the vault only when no secret is read from it before the deployment. A vault that holds the secrets
       // the references of this file name already exists, so create_new is then false (below), and the deployment uses it.
-      key_vault: vault ? { name: vault, create_new: true, soft_delete_retention_days: lz.keyVaultRetentionDays } : undefined,
+      key_vault: instanceVaultOf(p) ? { name: instanceVaultOf(p), create_new: true, soft_delete_retention_days: lz.keyVaultRetentionDays } : undefined,
       ...(text(lz.diagnosticStorageAccountName) ? { diagnostics: { storage_account: text(lz.diagnosticStorageAccountName), logs_retention_days: lz.logsRetentionDays, storage_account_type: 'Standard_LRS' } } : {}),
     },
     // The full build of the release, when the design gives it.
@@ -409,10 +448,13 @@ export function buildInfrastructure(p: Project): Draft {
     provisioning: provisioning(p, vault),
     ...(p.deployment.mode === 'disconnected' ? { disconnected: disconnected(p) } : {}),
     // The subscription of the instance, by name.
-    ...(text(lz.subscriptionName) ? { landing_zone: { subscriptions: [{ name: text(lz.subscriptionName), id: lz.subscriptionId, role: 'azure_local' as const }] } } : {}),
+    ...(subscriptionsOf(p) ? { landing_zone: subscriptionsOf(p) } : {}),
   };
   // The answers to the questions the screens do not ask fill in what the screens leave out (src/questions/answers.ts).
-  const out = known(withAnswers(known(doc) ?? {}, p.answers as Draft)) ?? {};
+  const out = carried(p, (known(fillFrom(withAnswers(known(doc) ?? {}, p.answers as Draft), unownedPart(p.preserved))) as Draft | undefined) ?? {});
+  // A region the screens cannot hold (the model lists the regions Azure Local supports) is kept as the file gave it.
+  const location = (p.answers as { azure?: { location?: unknown } }).azure?.location;
+  if (typeof location === 'string' && location.trim() && !(regionValues as readonly string[]).includes(location) && out.azure) out.azure.location = location;
   // The management address mode is on the management port now (above): the deprecated site-wide key would repeat it.
   if (out.networking?.management) delete out.networking.management.ip_assignment;
   const kv = out.cluster?.key_vault;

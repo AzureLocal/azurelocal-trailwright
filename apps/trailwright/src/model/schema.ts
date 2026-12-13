@@ -429,6 +429,9 @@ export const projectSchema = z.object({
   // Answers to the schema 5 questions the screens do not ask (src/questions/answers.ts), as an infrastructure.yml document.
   // The export fills them in where the screens give no value, and leaves out the ones that do not apply.
   answers: z.record(z.string(), z.unknown()).prefault({}),
+  // The raw keys of an imported infrastructure.yml that no screen and no question owns (src/imports/infrastructureYml.ts), kept so the
+  // export writes them back. They fill in only where the design gives no value, and never a key a screen or question owns.
+  preserved: z.record(z.string(), z.unknown()).prefault({}),
 });
 
 export type Project = z.infer<typeof projectSchema>;

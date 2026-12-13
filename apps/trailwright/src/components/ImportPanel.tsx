@@ -3,9 +3,10 @@ import { useProjectStore } from '../model/store';
 import type { Project } from '../model/schema';
 import { readFileText } from '../imports/download';
 import { parseProjectFile } from '../imports/projectFile';
+import { parseInfrastructureYml, projectFromInfrastructure, type InfrastructureImport } from '../imports/infrastructureYml';
 import { applyPatch, parseSurveyorPlan, previewConflicts, type ImportPatch } from '../imports/surveyor';
 
-type Pending = { mode: 'project'; project: Project } | { mode: 'surveyor'; patch: ImportPatch };
+type Pending = { mode: 'project'; project: Project } | { mode: 'surveyor'; patch: ImportPatch } | { mode: 'infrastructure'; imported: InfrastructureImport };
 
 const button = 'action-secondary';
 
@@ -25,6 +26,11 @@ export const ImportPanel: FC<{ onApplied?: () => void }> = ({ onApplied }) => {
     try {
       // Read the file before the input is reset: clearing the value first can leave the File unreadable on some browsers.
       const text = await readFileText(file);
+      if (/\.ya?ml$/i.test(file.name)) {
+        const asYaml = parseInfrastructureYml(text);
+        if (asYaml.ok) return setPending({ mode: 'infrastructure', imported: asYaml });
+        return setImportError(asYaml.error);
+      }
       const asProject = parseProjectFile(text);
       if (asProject.ok) return setPending({ mode: 'project', project: asProject.project });
       const asSurveyor = parseSurveyorPlan(text);
@@ -43,9 +49,9 @@ export const ImportPanel: FC<{ onApplied?: () => void }> = ({ onApplied }) => {
   return (
     <div className="space-y-3">
       <label htmlFor="import-file" className="block text-sm font-medium text-gray-700">
-        Open a Surveyor sizing handoff or plan, or a Trailwright project (JSON)
+        Open a Surveyor sizing handoff or plan, a Trailwright project (JSON), or an infrastructure.yml
       </label>
-      <input id="import-file" type="file" accept=".json,application/json" onChange={(e) => void onFile(e)} />
+      <input id="import-file" type="file" accept=".json,.yml,.yaml,application/json" onChange={(e) => void onFile(e)} />
 
       {pending?.mode === 'project' && (
         <div className="space-y-2 rounded-md border border-gray-200 p-4">
@@ -53,6 +59,21 @@ export const ImportPanel: FC<{ onApplied?: () => void }> = ({ onApplied }) => {
           <div className="flex gap-2">
             <button type="button" className={button} onClick={() => { replaceProject(pending.project); setPending(null); onApplied?.(); }}>
               Replace design
+            </button>
+            <button type="button" className={button} onClick={() => setPending(null)}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+
+      {pending?.mode === 'infrastructure' && (
+        <div className="space-y-2 rounded-md border border-gray-200 p-4">
+          <p className="text-sm">Open this infrastructure.yml as a new design? What the screens do not edit is kept and written back on export.</p>
+          {pending.imported.dropped.length > 0 && <p className="text-sm">Not kept (a secret in clear text, use a Key Vault reference): {pending.imported.dropped.join(', ')}</p>}
+          <div className="flex gap-2">
+            <button type="button" className={button} onClick={() => { replaceProject(projectFromInfrastructure(pending.imported, 'imported')); setPending(null); onApplied?.(); }}>
+              Open design
             </button>
             <button type="button" className={button} onClick={() => setPending(null)}>
               Cancel

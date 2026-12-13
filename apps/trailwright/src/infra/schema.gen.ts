@@ -2431,6 +2431,15 @@ export interface AzureLocalInfrastructureYml {
        * What the resource group is for, in words.
        */
       purpose?: string;
+      /**
+       * Tags of this resource group only, merged over the file-level tags (a key here wins). Deploy-ResourceGroups.ps1 applies them when it creates the group.
+       */
+      tags?: {
+        /**
+         * The value of the tag.
+         */
+        [k: string]: string;
+      };
     }[];
     /**
      * Cost Management budgets of the landing zone (schema 5.6.30; Microsoft Learn: Tutorial: Create and manage budgets). A budget is free: it tracks the cost of a subscription or a resource group and sends an e-mail when a threshold is passed; it never stops or deletes anything. Deploy-CostBudgets.ps1 and Deploy-CostBudgets.azcli.ps1 (phase 01, task 04) create each entry, and update an existing budget of the same name to what the file says. Leave the list out for no budget.

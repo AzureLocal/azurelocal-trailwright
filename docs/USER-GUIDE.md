@@ -62,7 +62,6 @@ Each export has its own button on the Review step.
 |---|---|
 | Design handoff (Markdown, PDF) | Every answer and the deployment commands, for the people who build the cluster. |
 | infrastructure.yml | The file the Azure Local Toolkit and azurelocal-ztp read, in the toolkit's schema 5 layout. It holds only what the design knows; see [INFRASTRUCTURE-YML.md](INFRASTRUCTURE-YML.md) for where each value goes and what you add by hand. |
-| Environment file (deploy automation), deprecated | The cluster facts of the deploy automation's `environment.yml`. Retired in favour of `infrastructure.yml`: it stays for one release and is then removed. What a design cannot know is `CHANGE-ME` with a TODO comment. See [ENVIRONMENT-FILE.md](ENVIRONMENT-FILE.md). |
 | Terraform variables | `terraform.tfvars.json` for the deploy automation's cluster-deploy Terraform root (local identity with a cloud witness). |
 | ARM parameters, validate | Parameter file for Microsoft's template with `deploymentMode` set to `Validate`. |
 | ARM parameters, deploy | The same file with `deploymentMode` set to `Deploy`. |

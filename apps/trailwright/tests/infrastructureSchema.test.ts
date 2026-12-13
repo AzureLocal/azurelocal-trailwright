@@ -6,7 +6,7 @@ import { parse } from 'yaml';
 import { buildInfrastructureYml } from '../src/exports';
 import type { Draft } from '../src/infra/types';
 import { askAll } from '../src/questions/engine';
-import { SCHEMA_VERSION } from '../src/infra/types';
+import { REGISTRY_VERSION, SCHEMA_VERSION } from '../src/infra/types';
 import type { Project } from '../src/model/schema';
 import { exportProjects } from './exportProjects';
 
@@ -41,7 +41,7 @@ describe(`infrastructure.yml follows the toolkit's schema ${SCHEMA_VERSION}`, ()
     // The version the vendored schema names as current.
     expect(SCHEMA_VERSION).toBe(currentVersionOf(schema));
     // A planning scope: the design is complete except for the MACs of the ports, which hardware discovery fills in.
-    expect(doc._metadata).toEqual({ schema_version: SCHEMA_VERSION, scope: 'trailwright', file_version: '1.0.0', generated_by: 'azurelocal-trailwright' });
+    expect(doc._metadata).toEqual({ schema_version: SCHEMA_VERSION, scope: 'trailwright', file_version: '1.0.0', generated_by: 'azurelocal-trailwright', notes: `Written against the toolkit variables registry ${REGISTRY_VERSION}.` });
     expect(SCHEMA_VERSION).toMatch(new RegExp(schema.properties._metadata.properties.schema_version.pattern as string));
   });
 
@@ -60,6 +60,10 @@ describe(`infrastructure.yml follows the toolkit's schema ${SCHEMA_VERSION}`, ()
     expect(lf(schemaFile)).toBe(lf(toolkitFile('infrastructure.schema.json')));
     expect(lf(resolve(__dirname, '..', 'public', 'schema', 'infrastructure.schema.json'))).toBe(lf(toolkitFile('infrastructure.schema.json')));
     expect(SCHEMA_VERSION).toBe(currentVersionOf(JSON.parse(readFileSync(toolkitFile('infrastructure.schema.json'), 'utf8'))));
+  });
+
+  it.skipIf(!toolkitRoot)("the registry version the export names is the toolkit's", () => {
+    expect(readFileSync(resolve(toolkitRoot ?? '', 'config', 'variables', 'schema', 'master-registry.yaml'), 'utf8')).toMatch(new RegExp(`^# Version:\\s*${REGISTRY_VERSION.replace(/\./g, '\\.')}\\s*$`, 'm'));
   });
 
   it.skipIf(!toolkitRoot)("the vendored part of the schema that Trailwright writes is the toolkit's", () => {

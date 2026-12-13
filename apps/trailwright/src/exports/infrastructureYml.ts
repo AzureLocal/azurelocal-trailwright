@@ -1,6 +1,6 @@
 import { stringify } from 'yaml';
 import type { Project } from '../model/schema';
-import { SCHEMA_VERSION, type Draft } from '../infra/types';
+import { REGISTRY_VERSION, SCHEMA_VERSION, type Draft } from '../infra/types';
 import { usesS2d, usesSan } from '../rules/types';
 import { cidrOf } from './clusterFacts';
 import { sanNetworkList, storageNetworkList, witnessTypeFor, zoneNameOf } from './createCluster';
@@ -370,7 +370,7 @@ export function buildInfrastructure(p: Project): Draft {
   const cloud = !fileShare && witnessTypeFor(p) === 'Cloud';
   const build = text(p.release.build);
   const doc: Draft = {
-    _metadata: { schema_version: SCHEMA_VERSION, scope: 'trailwright', file_version: '1.0.0', generated_by: 'azurelocal-trailwright' },
+    _metadata: { schema_version: SCHEMA_VERSION, scope: 'trailwright', file_version: '1.0.0', generated_by: 'azurelocal-trailwright', notes: `Written against the toolkit variables registry ${REGISTRY_VERSION}.` },
     scenario: scenario(p),
     site: { customer: p.project.customer, time_zone: p.provisioning.osInstall === 'simplified' ? p.provisioning.timeZone : undefined, code: p.project.siteCode, name: p.project.siteName, owner: p.project.owner },
     environment: { name: environmentNameOf(p), type: p.project.environmentType === '' ? undefined : p.project.environmentType },

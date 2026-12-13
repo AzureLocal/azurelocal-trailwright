@@ -13,6 +13,7 @@
     "check": "npm run check --workspace apps/trailwright",
     "lint": "npm run lint --workspace apps/trailwright",
     "docs:rules": "npm run docs:rules --workspace apps/trailwright",
-    "docs:catalog": "npm run docs:catalog --workspace apps/trailwright"
+    "docs:catalog": "npm run docs:catalog --workspace apps/trailwright",
+    "docs:coverage": "npm run docs:coverage --workspace apps/trailwright"
   }
 }

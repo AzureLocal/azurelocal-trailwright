@@ -117,6 +117,19 @@ export const exportProjects: Array<[string, () => Project]> = [
     p.answers = { networking: { management: provisioningDhcp }, hardware: { bmc: bmcLogin } } as Project['answers'];
     return p;
   }],
+  ['disconnected operations', () => {
+    const p = ad();
+    p.deployment = { ...p.deployment, mode: 'disconnected' };
+    p.hardware = { ...p.hardware, witness: 'file-share', witnessPath: '\\\\files.example.invalid\\witness' };
+    p.disconnected = { ...p.disconnected, domainSuffix: 'autonomous.cloud.private', ingressIp: '192.0.2.115', ingressGateway: '192.0.2.1', dnsServer: '192.0.2.10', managementIp: '192.0.2.100', timeServers: 'ntp.lab.example.com', authority: 'https://adfs.lab.example.com/adfs', clientId: 'client-1', rootOperatorUpn: 'operator@lab.example.com', ldapServer: 'dc01.lab.example.com', syncGroupIdentifier: 'CN=ops,DC=lab,DC=example,DC=com' };
+    return p;
+  }],
+  ['release build, monitoring with an existing data collection rule and private links', () => {
+    const p = ad();
+    p.release = { ...p.release, build: '12.2611.1004.9' };
+    p.operations = { ...p.operations, monitoring: true, useExistingDcr: true, dcrName: 'dcr-example', agentPrivateLinks: true, dceName: 'dce-example' };
+    return p;
+  }],
   ['empty design', () => {
     const p = createExampleProject();
     p.hardware = { ...p.hardware, nodes: [] };

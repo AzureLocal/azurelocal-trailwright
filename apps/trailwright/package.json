@@ -13,6 +13,7 @@
     "test:contracts": "vitest run tests/infrastructureSchema.test.ts tests/rulesDoc.test.ts tests/catalogExport.test.ts",
     "docs:rules": "node scripts/generate-rules.mjs",
     "docs:catalog": "node scripts/generate-catalog.mjs",
+    "docs:coverage": "node scripts/generate-coverage.mjs",
     "lint": "eslint .",
     "schema:types": "node scripts/schema-types.mjs",
     "schema:sync": "node scripts/sync-schema.mjs"

@@ -17,7 +17,7 @@ A guided flow (hardware, storage, network design, intents and VLANs, management 
 |---|---|
 | ARM parameters (validate, deploy) and Bicep parameters | Microsoft's eight quickstart templates, contract-tested |
 | `infrastructure.yml` (published [schema](apps/trailwright/public/schema/infrastructure.schema.json)) | The Azure Local Toolkit and the tools that read its schema 5 file ([field reference](docs/INFRASTRUCTURE-YML.md)) |
-| Environment file (deprecated) and Terraform variables | The Azure Local deploy automation; the environment file is replaced by infrastructure.yml and removed in the next release ([how it maps](docs/ENVIRONMENT-FILE.md)) |
+| Terraform variables | The Azure Local deploy automation; the environment file was replaced by infrastructure.yml and is removed ([migration](docs/ENVIRONMENT-FILE.md)) |
 | Schedules (CSV, Excel), switch port plan, topology (draw.io), handoff (Markdown, PDF), project JSON | Teams and records |
 | As-built compare | Design versus what Ranger or your own script found ([format](docs/AS-BUILT.md)) |
 
@@ -34,7 +34,7 @@ Surveyor (sizing handoff) -> Trailwright (infrastructure.yml) -> Draftsman / har
 | In (sizing) | The sized cluster from Surveyor | `azure-local-sizing-handoff-*.json`, schema 1.0 or 1.1 (Review and export, **Import**): machines, drive layout, volumes with `provisioning_type`, and the sizing results as notes. What the import leaves out is in the [user guide](docs/USER-GUIDE.md#importing-a-surveyor-plan) |
 | In (design) | A saved design | The Trailwright project JSON |
 | Out | The environment file | `infrastructure.yml`, schema 5 (`_metadata.schema_version` 5.6.31, `_metadata.scope: trailwright`: a planning scope, so the port MACs may be missing until discovery fills them) |
-| Out | Deployment inputs | ARM and Bicep parameters, Terraform variables; the older environment file (`environment/azure-local/environment.yml`) is **deprecated** and removed in the next release |
+| Out | Deployment inputs | ARM and Bicep parameters, Terraform variables; the older environment file (`environment/azure-local/environment.yml`) is **removed**, use `infrastructure.yml` |
 | Out | Records | Schedules (CSV, Excel), switch port plan, topology (draw.io), handoff (Markdown, PDF) |
 
 Check the file with the toolkit's `Test-InfrastructureFile.ps1` before you pass it on. The schema is the toolkit's; Trailwright holds a copy and `npm run schema:sync` (with `AZL_TOOLKIT_ROOT` set) refreshes it ([how](docs/INFRASTRUCTURE-YML.md)).
@@ -77,7 +77,7 @@ npm run test:browser   # Playwright journeys (builds and previews the app)
 - [Validation rules](docs/RULES.md) (generated from the code)
 - [The question catalog as data](docs/QUESTION-CATALOG.md): the versioned JSON file the docs Site Assessment page is generated from
 - [infrastructure.yml field reference](docs/INFRASTRUCTURE-YML.md)
-- [Environment file and Terraform variables](docs/ENVIRONMENT-FILE.md)
+- [Terraform variables, and the retired environment file](docs/ENVIRONMENT-FILE.md)
 - [As-built compare](docs/AS-BUILT.md)
 - [History of the rebuild](docs/HISTORY.md), [Changelog](CHANGELOG.md), [Contributing](CONTRIBUTING.md)
 

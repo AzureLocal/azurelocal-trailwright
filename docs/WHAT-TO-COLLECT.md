@@ -27,7 +27,9 @@ State of the list below on the day this page was written. "Asked" means a Trailw
 | NIC model, slot, link state, speed | `nodes[].network_adapters[].model`, `slot`, `speed_gbps` | Speed and RDMA per port, by OS name | **Yes** | |
 | Ports, roles, IP assignment, IP, VLAN per port | `nodes[].network_adapters[].roles`, `ip_assignment`, `ip_address`, `vlan_*` | Roles and intents per port (without a MAC); management IP | No (design) | Per-port IP assignment, gateway, DNS, VLAN not asked |
 | Which port is the management port | the port with role `management` | Yes (MAC) | **Yes** (a suggestion you confirm) | |
-| Maintenance address, provisioning network, DHCP range | `nodes[].maintenance_address`, `networking.management.provisioning_*` | No | No | Not asked (ZTP scans when empty) |
+| Provisioning network and its DHCP range | `networking.management.provisioning_network`, `provisioning_dhcp_range` | Yes (simplified provisioning; required while the deployment uses static addresses, the toolkit's AZL-078) | No | |
+| Maintenance address | `nodes[].maintenance_address` | No | No | Not asked (ZTP scans when empty) |
+| GPUs: present, model, count per machine | `hardware.gpu.enabled`, `model`, `count_per_node` | Yes | **Yes** (Get-HardwareInventory.ps1 compares them with the BMC) | GPU mode (DDA or GPU-P) has no key in schema 5.6.35: not asked |
 | Management network: subnet, gateway, VLAN, DNS, NTP | `networking.management.*`, `networking.ntp_servers` | Yes | No | `static_method`, `site_ip_range` not asked |
 | Infrastructure IP pool | `networking.management.infrastructure_pool.*` | Yes | No | |
 | Intents, storage networks, VLANs, QoS and adapter overrides | `networking.intents[]`, `networking.storage.*`, `networking.vlans[]` | Yes (overrides: a switch, not the values) | No | |

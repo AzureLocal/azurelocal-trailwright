@@ -30,6 +30,7 @@ export const EXTRA_QUESTION_IDS: readonly string[] = [
   'nodes.rack_position',
   'hardware.gpu.enabled',
   'hardware.gpu.model',
+  'hardware.gpu.count_per_node',
   'hardware.bmc.username',
   'hardware.bmc.password',
   'hardware.sbe.package_sha256',

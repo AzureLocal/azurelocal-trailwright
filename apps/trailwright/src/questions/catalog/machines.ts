@@ -136,6 +136,7 @@ export const machineQuestions: Question[] = [
   },
   { id: 'hardware.gpu.enabled', path: 'hardware.gpu.enabled', step, group: 'Hardware', label: 'GPUs in the machines', owner: 'datacenter', kind: 'boolean', requiredWhen: () => false },
   { id: 'hardware.gpu.model', path: 'hardware.gpu.model', step, group: 'Hardware', label: 'GPU model', owner: 'datacenter', kind: 'text', appliesWhen: (d) => d.hardware?.gpu?.enabled === true, requiredWhen: () => false },
+  { id: 'hardware.gpu.count_per_node', path: 'hardware.gpu.count_per_node', step, group: 'Hardware', label: 'GPUs in each machine', help: 'The number of GPUs fitted in every machine. Get-HardwareInventory.ps1 compares it with what the BMC reports. The GPU mode (DDA or GPU-P) has no key in schema 5.6.35, so it is not asked until the toolkit adds one.', owner: 'datacenter', discovery: true, kind: 'number', appliesWhen: (d) => d.hardware?.gpu?.enabled === true, requiredWhen: () => false, check: (v) => (typeof v === 'number' && (!Number.isInteger(v) || v < 0) ? 'A whole number, zero or more.' : undefined) },
 
   // What simplified provisioning needs from the hardware.
   { id: 'hardware.bmc.username', path: 'hardware.bmc.username', step, group: 'BMC login', label: 'BMC user name', help: 'The user name, or a keyvault:// reference to the secret holding it. Used for every machine.', owner: 'datacenter', kind: 'text', appliesWhen: isSimplified },

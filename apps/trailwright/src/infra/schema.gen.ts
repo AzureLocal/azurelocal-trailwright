@@ -622,6 +622,10 @@ export interface AzureLocalInfrastructureYml {
        * Number of GPUs in each machine.
        */
       count_per_node?: number;
+      /**
+       * Schema 5.6.43. How the GPUs are given to virtual machines: DDA (Discrete Device Assignment, a whole GPU to one virtual machine) or GPU-P (GPU partitioning, a GPU shared between virtual machines). Only meaningful when enabled is true; leave empty when the machines carry no GPUs. Not read by the tools yet.
+       */
+      mode?: 'DDA' | 'GPU-P';
     };
     bmc?: BmcCredentials;
     /**

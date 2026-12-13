@@ -8,7 +8,7 @@ import type { Option } from '../src/questions/types';
 
 // Issue 35, step 1: the lists of choices come from the schema's enums. This is the drift test: a value the schema adds, renames or removes
 // shows up here, and the catalog follows without a hand edit (the catalog only words the values).
-// Steps 2 and 3 are not done: the types and the allowed values of the project model (src/model/schema.ts, zod) and the intent rule and
+// Step 2 is checked in tests/modelEnums.test.ts (the model's enums against the schema's). Step 3 is not done: the intent rule and
 // its test against the toolkit's rule. See docs/QUESTION-CATALOG.md, "Where choices come from".
 type Slot = { where: string; path: string; options: Option[]; notOffered?: Record<string, string> };
 const slots: Slot[] = catalog.flatMap((q) => [

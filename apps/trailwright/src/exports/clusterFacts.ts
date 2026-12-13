@@ -2,7 +2,7 @@ import type { Project } from '../model/schema';
 import { maskBits, toNum } from '../network/ip';
 import { slug } from './types';
 
-// The cluster facts of a design in the form the deploy automation reads (its environment file and its Terraform variables).
+// The cluster facts of a design in the form the deploy automation reads (its Terraform variables).
 // Only what the design knows is written. Everything the design cannot know (BMC details, vault names for the operations
 // vault, the landing-zone block, secret names) is a PLACEHOLDER ('CHANGE-ME') that is listed, so nobody deploys with a guess.
 
@@ -113,7 +113,7 @@ export function buildClusterFacts(p: Project): Facts {
   };
   if (!p.identity.localAdminUsername.trim()) notes.push('No local administrator user name in the design: store one in the username secret.');
   else notes.push(`Store the local administrator user name from the design ("${p.identity.localAdminUsername}") in the username secret, and the password in the password secret; the files carry only the references.`);
-  if (ad) notes.push('Active Directory identity (ad-joined): the OU path and the deployment (LCM) user are not in the deploy automation environment file; they stay in the ARM parameters.');
+  if (ad) notes.push('Active Directory identity (ad-joined): the OU path and the deployment (LCM) user are not in the Terraform variables; they stay in the ARM parameters.');
 
   // Witness.
   const w = p.hardware.witness;
@@ -125,8 +125,8 @@ export function buildClusterFacts(p: Project): Facts {
       ...(kvName !== PLACEHOLDER ? { storage_key_secret: secretRef(kvName, `${clusterName}-WitnessStorageKey`) } : {}),
     };
   } else {
-    facts.witness = { type: w === 'file-share' ? 'fileshare' : 'cloud', storage_account_name: mark(['witness', 'storage_account_name'], w === 'file-share' ? 'The design uses a file share witness; the environment file describes a storage account witness' : 'The design has no witness; the environment file needs one') };
-    notes.push(w === 'file-share' ? 'File share witness: the environment file has no field for the share path; the deploy automation uses a cloud witness.' : 'No witness in the design; the deploy automation expects one.');
+    facts.witness = { type: w === 'file-share' ? 'fileshare' : 'cloud', storage_account_name: mark(['witness', 'storage_account_name'], w === 'file-share' ? 'The design uses a file share witness; the deploy automation describes a storage account witness' : 'The design has no witness; the deploy automation needs one') };
+    notes.push(w === 'file-share' ? 'File share witness: the deploy automation has no field for the share path; it uses a cloud witness.' : 'No witness in the design; the deploy automation expects one.');
   }
 
   // Nodes.
@@ -139,8 +139,8 @@ export function buildClusterFacts(p: Project): Facts {
       name: RX.netbios.test(name) ? name : mark(at('name'), `Node name "${n.name}" is not a valid NetBIOS name`),
       management_ip: take(at('management_ip'), n.ip, (v) => RX.ipv4.test(v), `Management IP of ${n.name}`),
       storage_ips: {
-        smb1: storage[0] && RX.ipv4.test(storage[0]) ? storage[0] : mark(['nodes', i, 'storage_ips', 'smb1'], p.networking.storageAutoIp ? `Storage Auto IP assigns the storage addresses of ${n.name}; the environment file needs them written down` : `Storage address 1 of ${n.name}`),
-        smb2: storage[1] && RX.ipv4.test(storage[1]) ? storage[1] : mark(['nodes', i, 'storage_ips', 'smb2'], p.networking.storageAutoIp ? `Storage Auto IP assigns the storage addresses of ${n.name}; the environment file needs them written down` : `Storage address 2 of ${n.name}`),
+        smb1: storage[0] && RX.ipv4.test(storage[0]) ? storage[0] : mark(['nodes', i, 'storage_ips', 'smb1'], p.networking.storageAutoIp ? `Storage Auto IP assigns the storage addresses of ${n.name}; the deploy automation needs them written down` : `Storage address 1 of ${n.name}`),
+        smb2: storage[1] && RX.ipv4.test(storage[1]) ? storage[1] : mark(['nodes', i, 'storage_ips', 'smb2'], p.networking.storageAutoIp ? `Storage Auto IP assigns the storage addresses of ${n.name}; the deploy automation needs them written down` : `Storage address 2 of ${n.name}`),
       },
       bmc_name: mark(at('bmc_name'), 'Baseboard management controller (BMC) name: not in the design'),
       bmc_ip: mark(at('bmc_ip'), 'BMC address: not in the design'),
@@ -150,7 +150,7 @@ export function buildClusterFacts(p: Project): Facts {
     if (tag) out.service_tag = tag.slice(0, 32);
     return out;
   });
-  if (nodes.length > 16) notes.push('More than 16 nodes: the environment file allows 16.');
+  if (nodes.length > 16) notes.push('More than 16 nodes: the deploy automation allows 16.');
   facts.nodes = nodes;
 
   // VLANs: a named map. Names are matched on their words; anything that cannot be placed keeps a slug of its own name.
@@ -188,13 +188,13 @@ export function buildClusterFacts(p: Project): Facts {
       routed: !storage,
     };
   });
-  // The environment file requires these VLANs by name; the design may not define all of them.
+  // The deploy automation requires these VLANs by name; the design may not define all of them.
   for (const required of ['management', 'compute', 'storage_a', 'storage_b', 'avd', 'oob']) {
     if (required in vlans) continue;
     if (required === 'management' && p.infrastructure.managementVlan === 0) {
-      notes.push('The management network is untagged (VLAN 0 in the design); the environment file needs a VLAN id from 1 to 4094 for it.');
+      notes.push('The management network is untagged (VLAN 0 in the design); the deploy automation needs a VLAN id from 1 to 4094 for it.');
     }
-    notes.push(`The design has no VLAN that maps to "${required}"; the environment file requires it.`);
+    notes.push(`The design has no VLAN that maps to "${required}"; the deploy automation requires it.`);
   }
   if (p.infrastructure.managementVlan > 0 && !('management' in vlans)) {
     vlans.management = {
@@ -207,7 +207,7 @@ export function buildClusterFacts(p: Project): Facts {
   }
   facts.vlans = vlans;
 
-  // Adapters and intents. The environment file allows the three intent names Management, Compute and Storage.
+  // Adapters and intents. The deploy automation allows the three intent names Management, Compute and Storage.
   const adapterNames: Record<string, string> = {};
   const adapterKey = (osName: string): string => {
     const key = osName.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'adapter';
@@ -218,12 +218,12 @@ export function buildClusterFacts(p: Project): Facts {
   for (const i of p.networking.intents) for (const a of i.adapters) if (a.trim()) adapterKey(a.trim());
   const used = new Set<string>();
   const order = ['Management', 'Compute', 'Storage'];
-  if (p.networking.intents.length > 3) notes.push('More than three intents: the environment file allows at most three (Management, Compute, Storage).');
+  if (p.networking.intents.length > 3) notes.push('More than three intents: the deploy automation allows at most three (Management, Compute, Storage).');
   const intents = p.networking.intents.slice(0, 3).map((i, idx) => {
     const traffic = i.traffic.map(cap);
     const name = [...traffic, ...order].find((t) => !used.has(t)) ?? order[idx];
     used.add(name);
-    if (name !== i.name) notes.push(`Intent "${i.name}" is named "${name}" in the environment file (its name must be Management, Compute or Storage).`);
+    if (name !== i.name) notes.push(`Intent "${i.name}" is named "${name}" in the deploy automation (its name must be Management, Compute or Storage).`);
     const overrides: Record<string, unknown> = {};
     if (i.overrideAdapter) {
       overrides.jumbo_packet = Number(i.jumboPacket);
@@ -239,7 +239,7 @@ export function buildClusterFacts(p: Project): Facts {
   // adapter_names comes first so that the intents can refer to its values (YAML anchors need the anchor before the alias).
   facts.adapter_names = Object.keys(adapterNames).length ? adapterNames : { adapter1: mark(['adapter_names', 'adapter1'], 'Name the network adapters on the Network design step') };
   facts.intents = intents;
-  if (p.networking.intents.some((i) => i.overrideVSwitch)) notes.push('Virtual switch overrides (IOV, load balancing) are in the ARM parameters; the environment file has no field for them.');
+  if (p.networking.intents.some((i) => i.overrideVSwitch)) notes.push('Virtual switch overrides (IOV, load balancing) are in the ARM parameters; the deploy automation has no field for them.');
 
   // IP plan.
   const inf = p.infrastructure;
@@ -260,7 +260,7 @@ export function buildClusterFacts(p: Project): Facts {
   const ntp = p.provisioning.timeServer.trim();
   if (ntp) {
     if (RX.ipv4.test(ntp)) ipPlan.ntp_servers = [ntp];
-    else notes.push(`The time server "${ntp}" is a name; the environment file takes NTP server addresses (ntp_servers) as IPv4 only, so it was left out.`);
+    else notes.push(`The time server "${ntp}" is a name; the deploy automation takes NTP server addresses (ntp_servers) as IPv4 only, so it was left out.`);
   }
   facts.ip_plan = ipPlan;
   if (inf.useDhcp) notes.push('The design uses DHCP for the management network; the deploy automation uses static addresses.');
@@ -285,7 +285,7 @@ export function buildClusterFacts(p: Project): Facts {
       const own = l.dnsServers.filter((d) => RX.ipv4.test(d.trim()));
       return {
         name,
-        vlan_id: l.vlan >= 1 ? l.vlan : mark(at('vlan_id'), `Logical network ${l.name}: the VLAN is untagged (0) in the design; the environment file needs 1 to 4094`),
+        vlan_id: l.vlan >= 1 ? l.vlan : mark(at('vlan_id'), `Logical network ${l.name}: the VLAN is untagged (0) in the design; the deploy automation needs 1 to 4094`),
         subnet: take(at('subnet'), l.addressPrefix, (v) => RX.cidr.test(v), `Subnet of logical network ${l.name}`),
         gateway: take(at('gateway'), l.gateway, (v) => RX.ipv4.test(v), `Gateway of logical network ${l.name}`),
         ip_pool: {
@@ -307,7 +307,7 @@ export function buildClusterFacts(p: Project): Facts {
     }
     const r = resiliency[v.resiliency];
     if (!r) {
-      notes.push(`Volume "${v.name}" uses ${v.resiliency} resiliency, which the environment file does not support (two-way, three-way and nested two-way mirror); it was left out.`);
+      notes.push(`Volume "${v.name}" uses ${v.resiliency} resiliency, which the deploy automation does not support (two-way, three-way and nested two-way mirror); it was left out.`);
       continue;
     }
     const base = slug(v.name).replace(/^csv-/, '');
@@ -333,40 +333,9 @@ export function buildClusterFacts(p: Project): Facts {
   facts.secret_refs = {};
   placeholders.push({ path: ['secret_refs'], reason: 'Named Key Vault references the automation reads at run time: not in the design' });
 
-  if (p.hardware.topology === 'rack-aware') notes.push('Rack-aware zones are in the ARM parameters; the environment file has no field for them.');
-  if (p.deployment.architecture === 'disaggregated') notes.push('Disaggregated designs (SAN LUNs, cluster networks) are not covered by the environment file; use the ARM parameters.');
-  if (p.connectivity.path !== 'direct') notes.push('The outbound connectivity path (proxy, Arc gateway, private path) is not in the environment file.');
+  if (p.hardware.topology === 'rack-aware') notes.push('Rack-aware zones are in the ARM parameters; the deploy automation has no field for them.');
+  if (p.deployment.architecture === 'disaggregated') notes.push('Disaggregated designs (SAN LUNs, cluster networks) are not covered by the deploy automation; use the ARM parameters.');
+  if (p.connectivity.path !== 'direct') notes.push('The outbound connectivity path (proxy, Arc gateway, private path) is not in the deploy automation.');
 
   return { facts, placeholders, notes, adapterNames };
 }
-
-// The landing-zone keys the environment file requires and a design cannot describe.
-export const LANDING_ZONE_KEYS: { key: string; example: string }[] = [
-  { key: 'spoke_address_space', example: '10.20.0.0/22' },
-  { key: 'subnet_jump_prefix', example: '10.20.0.0/27' },
-  { key: 'subnet_pe_prefix', example: '10.20.0.32/27' },
-  { key: 'subnet_mgmt_prefix', example: '10.20.0.64/27' },
-  { key: 'subnet_asr_prefix', example: '10.20.0.96/27' },
-  { key: 'subnet_asr_test_prefix', example: '10.20.0.128/27' },
-  { key: 'budget_monthly_amount', example: '500' },
-  { key: 'budget_contact_emails', example: '[owner@example.com]' },
-  { key: 'enable_monitor_private_link', example: 'false' },
-  { key: 'enable_voucher_storage', example: 'false' },
-  { key: 'enable_jump_server', example: 'true' },
-  { key: 'jump_vm_size', example: 'Standard_D2s_v5' },
-  { key: 'jump_admin_username_secret', example: 'keyvault://<ops-vault>/<jump-admin-username>' },
-  { key: 'jump_admin_password_secret', example: 'keyvault://<ops-vault>/<jump-admin-password>' },
-  { key: 'entra_groups', example: '{ platform_operators: grp-..., azl_admins: grp-..., azl_operators: grp-..., azl_readers: grp-... }' },
-  { key: 'group_object_ids', example: '{ grp_platform_operators: <guid>, grp_azl_admins: <guid>, grp_azl_operators: <guid>, grp_azl_readers: <guid> }' },
-  { key: 'pim_max_activation_hours', example: '8' },
-  { key: 'law_retention_days', example: '30' },
-  { key: 'law_daily_cap_gb', example: '5' },
-  { key: 'defender_servers_plan', example: 'P1' },
-  { key: 'enable_defender_keyvault', example: 'false' },
-  { key: 'enable_defender_storage', example: 'false' },
-  { key: 'kv_public_network_access', example: '{ ops: Enabled, azl: Enabled }' },
-  { key: 'rsv_storage_redundancy', example: 'LocallyRedundant' },
-];
-
-// Keys the cluster-facts file writes at the top level; the rest of the schema's required keys are the landing-zone block above.
-export const CLUSTER_FACT_KEYS = ['subscription_id', 'kv_soft_delete_days', 'kv_ops_name', 'kv_azl_name', 'azl_rp_app_object_id', 'cluster_name', 'release', 'identity', 'witness', 'nodes', 'vlans', 'intents', 'ip_plan', 'secret_refs'];

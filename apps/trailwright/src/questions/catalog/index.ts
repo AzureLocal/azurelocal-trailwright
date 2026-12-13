@@ -8,8 +8,9 @@ import { networkQuestions } from './network';
 import { identityQuestions } from './identity';
 import { clusterQuestions } from './cluster';
 import { operationsQuestions } from './operations';
+import { bindSchemaOptions } from '../options';
 
-export const catalog: Question[] = [
+export const catalog: Question[] = bindSchemaOptions([
   ...scenarioQuestions,
   ...siteQuestions,
   ...machineQuestions,
@@ -18,7 +19,7 @@ export const catalog: Question[] = [
   ...identityQuestions,
   ...clusterQuestions,
   ...operationsQuestions,
-];
+]);
 
 // The steps of the guided flow, in order, with their titles. A step shows only when one of its questions applies.
 export const stepOrder: { id: StepId; title: string; optional?: boolean }[] = [

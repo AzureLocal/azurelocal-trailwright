@@ -42,3 +42,12 @@ Trailwright publishes the questions it asks as a versioned JSON file, so the doc
 | `collected` | `manual` (you type it) or `discoverable` (hardware discovery, the toolkit's `Invoke-HardwareDiscovery.ps1`, can read it from the BMC). |
 | `applies_conditionally` | True when the question is asked only for some designs (for example SAN only, or simplified provisioning only). The conditions are code and are not in the file. |
 | `required` | `when_applies`: required whenever it is asked. `conditional`: required only for some designs, or optional. |
+
+## Where choices come from
+
+The values of every choice, select and table column come from the schema's enums (`src/infra/infrastructure.schema.json`, read by `src/infra/enums.ts`). The catalog words them: a question's `options` give the label, the description and when a value can be picked, and `src/questions/options.ts` takes the values and their order from the enum at the question's key. A value the schema adds appears with a plain label (for example `wireless_controller` as "Wireless controller") with no change to the catalog; a value the catalog does not offer says so in `notOffered`, with the reason (a cache tier is never hard disks). `tests/schemaOptions.test.ts` fails when a list and its enum differ, when `notOffered` names a value the schema does not have, and when a choice has no enum to follow. Two lists have no enum in the schema and stay in the catalog: the number of top-of-rack switches and the fabric of an iSCSI target.
+
+This is step 1 of the split in issue 35 (option lists from the schema enums). Not done yet:
+
+- Step 2: the project model (`src/model/schema.ts`, zod) still lists its own enums (media, update method, connectivity, cloud, deploy method and others) and its own names for them. They are to be generated from the schema, or checked against it as this file's lists are.
+- Step 3: the intent rule is to match the toolkit's rule, with a test that compares both, and the remaining hard-coded allowed values in the rules (`src/rules`) are to come from the schema.

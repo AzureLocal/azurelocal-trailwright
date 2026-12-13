@@ -115,7 +115,7 @@ export const machineQuestions: Question[] = [
     const what = tier === 'capacity' ? 'Capacity' : 'Cache';
     const help = tier === 'capacity' ? 'Every machine has the same drives; Storage Spaces Direct pools them.' : 'Optional: a faster tier in front of the capacity drives. Leave empty for all-flash with one drive type.';
     return [
-      { id: `hardware.drives.${tier}.media`, discovery: true, path: `hardware.drives.${tier}.media`, step, group: 'Drives', label: `${what} drive media`, help, owner: 'datacenter', kind: 'select', appliesWhen: applies, requiredWhen: () => false, options: [{ value: 'nvme', label: 'NVMe' }, { value: 'ssd', label: 'SSD' }, ...(tier === 'capacity' ? [{ value: 'hdd', label: 'HDD' }] : [])] },
+      { id: `hardware.drives.${tier}.media`, discovery: true, path: `hardware.drives.${tier}.media`, step, group: 'Drives', label: `${what} drive media`, help, owner: 'datacenter', kind: 'select', appliesWhen: applies, requiredWhen: () => false, options: [{ value: 'nvme', label: 'NVMe' }, { value: 'ssd', label: 'SSD' }, { value: 'hdd', label: 'HDD' }], ...(tier === 'cache' ? { notOffered: { hdd: 'A cache tier is flash; hard disks are the capacity tier.' } } : {}) },
       { id: `hardware.drives.${tier}.count`, discovery: true, path: `hardware.drives.${tier}.count`, step, group: 'Drives', label: `${what} drives per machine`, owner: 'datacenter', kind: 'number', appliesWhen: applies, requiredWhen: () => false },
       { id: `hardware.drives.${tier}.size_tb`, discovery: true, path: `hardware.drives.${tier}.size_tb`, step, group: 'Drives', label: `${what} drive size (TB)`, owner: 'datacenter', kind: 'number', appliesWhen: applies, requiredWhen: () => false },
     ];

@@ -30,6 +30,15 @@ export function ask(q: Question, d: Draft): AskedQuestion[] {
         if (why !== true) problem = `${option.label}: ${why}`;
       }
     }
+    // A cell of a table whose column has choices holds one of them.
+    if (applies && answered && !problem && q.kind === 'table' && Array.isArray(value)) {
+      for (const [r, row] of (value as Record<string, unknown>[]).entries()) {
+        for (const c of q.columns ?? []) {
+          const cell = getAt(row, c.key);
+          if (c.options && isAnswered(cell) && !c.options.some((o) => o.value === cell)) problem ??= `Row ${r + 1}, ${c.label}: "${String(cell)}" isn't one of the choices.`;
+        }
+      }
+    }
     return { question: q, path, index, value, applies, required, answered, fixed, problem };
   });
 }

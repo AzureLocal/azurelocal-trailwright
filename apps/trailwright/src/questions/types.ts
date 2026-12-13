@@ -54,6 +54,8 @@ export type Column = {
   label: string;
   kind: Exclude<Kind, 'table' | 'choice'>;
   options?: Option[];
+  // Values the schema allows that this column does not offer, with the reason.
+  notOffered?: Record<string, string>;
   required?: boolean;
   placeholder?: string;
 };
@@ -87,7 +89,10 @@ export type Question = {
   discovery?: boolean;
   owner: Owner;
   kind: Kind;
+  // How each value reads. Which values exist comes from the schema's enum at path (questions/options.ts).
   options?: Option[];
+  // Values the schema allows that this question does not offer, with the reason.
+  notOffered?: Record<string, string>;
   // A purpose-built editor instead of the generic one: ports (cards and ports), intents.
   widget?: 'ports' | 'intents';
   // For kind 'table': the columns of each row, and the row a new entry starts from.

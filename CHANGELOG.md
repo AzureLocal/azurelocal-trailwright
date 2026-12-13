@@ -4,6 +4,9 @@ All notable changes to Azure Local Trailwright are recorded here. The format fol
 
 ## [Unreleased]
 
+### Added
+- **Switch inventory export and readiness checks** (issue 28, rest): a CSV of the recorded network devices (`switch-inventory-csv`, offered only when a device was recorded) and four rules on the inventory: DEV-001 (fewer switches recorded than the design's top-of-rack switches), DEV-002 (switch MTU below 9216), DEV-003 (repeated host name or management address), DEV-004 (no firmware version recorded).
+
 ### Changed
 - **Option lists come from the schema enums** (issue 35, step 1). Every list of choices in the question catalog takes its values and their order from the schema's enum (`src/infra/enums.ts`, `src/questions/options.ts`); the catalog keeps the wording. The schema's `wireless_controller` device type and the two mirror-accelerated-parity resiliencies are now offered; a cache tier still does not offer hard disks (`notOffered`). A table cell outside its column's choices is a problem. `tests/schemaOptions.test.ts` is the drift test. Steps 2 and 3 (the project model's own enums, the intent rule against the toolkit's) are documented in `docs/QUESTION-CATALOG.md`.
 - **Site-readiness questions** (issue 28, in part). The identity step asks the forest and domain functional levels and the domain controllers' DNS forwarders (Active Directory), and checks the DNS zone, forwarders and time servers. The network devices table records the management address, VLAN and protocol, the ports to the machines, uplinks and peer link, the native VLAN and the HA pair (mode, domain, peer address, priority), and checks them against the schema's ranges. A SAN design asks the host bus adapters of each machine. What the schema has no key for (switch speed, RDMA, DCB, PFC and ETS on the switch, LACP, firewall endpoint status, reachability results, AD DNS zones) is listed in `docs/REGISTRY-COVERAGE.md` as needing a toolkit key.

@@ -19,6 +19,7 @@ import { sdnRules } from './sdn';
 import { storageIpRules } from './storageIps';
 import { rackRules } from './rack';
 import { disconnectedRules } from './disconnected';
+import { deviceRules } from './devices';
 
 export const rules: Rule[] = [
   ...hardwareRules,
@@ -40,6 +41,7 @@ export const rules: Rule[] = [
   ...storageIpRules,
   ...rackRules,
   ...disconnectedRules,
+  ...deviceRules,
 ];
 
 // Every rule follows the current release (see CURRENT_RELEASE), in id order.

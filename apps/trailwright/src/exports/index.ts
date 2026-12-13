@@ -9,6 +9,7 @@ import { buildTopologyDrawio } from './topologyDrawio';
 import { buildProjectJson } from './projectJson';
 import { buildProvisioningManifest } from './provisioning';
 import { buildSwitchPortsCsv } from './switchPorts';
+import { buildSwitchInventoryCsv, hasSwitchInventory } from './switchInventory';
 import { buildDisconnectedScript } from './disconnectedScript';
 import { buildTerraformVars, terraformSupports } from './terraformVars';
 
@@ -30,6 +31,7 @@ export const exportKinds: ExportKind[] = [
   { id: 'provisioning', label: 'Machine provisioning manifest (JSON)', filename: named('-provisioning.json'), mime: 'application/json', build: buildProvisioningManifest },
   { id: 'disconnected-script', label: 'Disconnected operations deployment script (PowerShell)', filename: named('-disconnected-operations.ps1'), mime: 'text/plain', build: buildDisconnectedScript, available: (p) => p.deployment.mode === 'disconnected' },
   { id: 'switch-ports-csv', label: 'Switch port plan (CSV)', filename: named('-switch-ports.csv'), mime: 'text/csv', build: buildSwitchPortsCsv },
+  { id: 'switch-inventory-csv', label: 'Switch inventory, as found (CSV)', filename: named('-switch-inventory.csv'), mime: 'text/csv', build: buildSwitchInventoryCsv, available: hasSwitchInventory },
   { id: 'nodes-csv', label: 'Nodes schedule (CSV)', filename: named('-nodes.csv'), mime: 'text/csv', build: (p) => buildSchedulesCsv(p, 'nodes') },
   { id: 'vlans-csv', label: 'VLAN schedule (CSV)', filename: named('-vlans.csv'), mime: 'text/csv', build: (p) => buildSchedulesCsv(p, 'vlans') },
   { id: 'ip-plan-csv', label: 'IP plan schedule (CSV)', filename: named('-ip-plan.csv'), mime: 'text/csv', build: (p) => buildSchedulesCsv(p, 'ip-plan') },

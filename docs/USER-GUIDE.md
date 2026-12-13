@@ -69,6 +69,7 @@ Each export has its own button on the Review step.
 | Machine provisioning manifest | The values for simplified machine provisioning. |
 | Disconnected operations script | A PowerShell script of the documented steps (shown only for a disconnected design); passwords are asked for when it runs. |
 | Switch port plan | CSV: for each node port, the switch (ToR1 and ToR2, or Leaf A and Leaf B for disaggregated), port mode, VLANs, MTU and QoS, for the network team. |
+| Switch inventory, as found | CSV, offered only when the Network devices table has a row: each device with its serial number, firmware, MTU, management address, the ports to the machines, uplinks, peer link and the HA pair. The rules DEV-001 to DEV-004 check it against the design (switch count, MTU below 9216, repeated names or addresses, missing firmware version). |
 | Nodes, VLAN and IP plan schedules | CSV files, and one Excel workbook. |
 | Topology | A draw.io diagram. |
 | Project | The Trailwright project as JSON, to reopen later. |

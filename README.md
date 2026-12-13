@@ -18,7 +18,7 @@ A guided flow (hardware, storage, network design, intents and VLANs, management 
 | ARM parameters (validate, deploy) and Bicep parameters | Microsoft's eight quickstart templates, contract-tested |
 | `infrastructure.yml` (published [schema](apps/trailwright/public/schema/infrastructure.schema.json)) | The Azure Local Toolkit and the tools that read its schema 5 file ([field reference](docs/INFRASTRUCTURE-YML.md)) |
 | Terraform variables | The Azure Local deploy automation; the environment file was replaced by infrastructure.yml and is removed ([migration](docs/ENVIRONMENT-FILE.md)) |
-| Schedules (CSV, Excel), switch port plan, topology (draw.io), handoff (Markdown, PDF), project JSON | Teams and records |
+| Schedules (CSV, Excel), switch port plan, switch inventory as found (CSV), topology (draw.io), handoff (Markdown, PDF), project JSON | Teams and records |
 | As-built compare | Design versus what Ranger or your own script found ([format](docs/AS-BUILT.md)) |
 
 ## Where Trailwright fits in the Azure Local tool chain
@@ -35,7 +35,7 @@ Surveyor (sizing handoff) -> Trailwright (infrastructure.yml) -> Draftsman / har
 | In (design) | A saved design | The Trailwright project JSON |
 | Out | The design file | `infrastructure.yml`, schema 5 (`_metadata.schema_version` 5.6.35, `_metadata.scope: trailwright`: a planning scope, so the port MACs may be missing until discovery fills them) |
 | Out | Deployment inputs | ARM and Bicep parameters, Terraform variables; the older environment file (`environment/azure-local/environment.yml`) is **removed**, use `infrastructure.yml` |
-| Out | Records | Schedules (CSV, Excel), switch port plan, topology (draw.io), handoff (Markdown, PDF) |
+| Out | Records | Schedules (CSV, Excel), switch port plan, switch inventory as found, topology (draw.io), handoff (Markdown, PDF) |
 
 Check the file with the toolkit's `Test-InfrastructureFile.ps1` before you pass it on. The schema is the toolkit's; Trailwright holds a copy and `npm run schema:sync` (with `AZL_TOOLKIT_ROOT` set) refreshes it ([how](docs/INFRASTRUCTURE-YML.md)).
 

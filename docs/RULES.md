@@ -4,7 +4,7 @@ Generated from the rule registry (`apps/trailwright/src/rules`); do not edit by 
 
 Every rule follows the current Azure Local release, 12.2611 (latest), and carries the Microsoft Learn page its claim comes from. The example message is the one produced by the rule's test case.
 
-141 rules.
+145 rules.
 
 | Rule | Severity | Applies to | Example message | Learn source |
 |---|---|---|---|---|
@@ -34,6 +34,10 @@ Every rule follows the current Azure Local release, 12.2611 (latest), and carrie
 | CON-010 | warning | All designs | In the proxy bypass list use 'localhost' instead of <local>, and do not include .svc; the registration script handles that. | [Learn](https://learn.microsoft.com/azure/azure-local/deploy/deployment-with-azure-arc-gateway-private-path?view=azloc-2611) |
 | DA-001 | error | All designs | Enter the LUN serial number or unique ID of the infrastructure volume (250 GB minimum) and of the performance history volume (20 GB minimum); the template needs both. | [Learn](https://learn.microsoft.com/azure/azure-local/deploy/deployment-azure-resource-manager-template-disaggregated?view=azloc-2611#arm-template-parameters-reference) |
 | DA-002 | error | All designs | Enter the subnet of cluster network A and of cluster network B in CIDR notation, for example 10.10.100.0/24; each standalone cluster port has its own subnet. | [Learn](https://learn.microsoft.com/azure/azure-local/deploy/deployment-azure-resource-manager-template-disaggregated?view=azloc-2611#arm-template-parameters-reference) |
+| DEV-001 | warning | All designs | The design uses 2 top-of-rack switches; the inventory lists 1 switch. Record every switch the machines connect to. | [Learn](https://learn.microsoft.com/azure/azure-local/concepts/physical-network-requirements?view=azloc-2611) |
+| DEV-002 | warning | All designs | sw-a: its MTU is 1500. Switch ports that carry storage traffic need jumbo frames, an MTU of 9216, larger than the 9014 of the machines. | [Learn](https://learn.microsoft.com/azure/azure-local/plan/cloud-deployment-network-considerations?view=azloc-2611) |
+| DEV-003 | error | All designs | 2 devices share the host name sw-a. Each device needs its own. | [Learn](https://learn.microsoft.com/azure/azure-local/concepts/physical-network-requirements?view=azloc-2611) |
+| DEV-004 | information | All designs | No firmware version is recorded for sw-a. Record it as found, so the site assessment can compare it with the vendor's supported version. | [Learn](https://learn.microsoft.com/azure/azure-local/concepts/physical-network-requirements?view=azloc-2611) |
 | DOP-001 | error | All designs | The disconnected operations management cluster needs at least three physical machines and at most 16; this design has 2. | [Learn](https://learn.microsoft.com/azure/azure-local/manage/disconnected-operations-deploy?view=azloc-2611#checklist-for-deploying-disconnected-operations) |
 | DOP-002 | error | All designs | Enter the external domain suffix (FQDN) of the disconnected operations endpoints, for example autonomous.cloud.private. The portal is at portal.<suffix> and Azure Resource Manager at armmanagement.<suffix>. | [Learn](https://learn.microsoft.com/azure/azure-local/manage/disconnected-operations-network?view=azloc-2611#network-checklist) |
 | DOP-003 | error | All designs | Identity integration needs the AD FS authority URL, for example https://adfs.example.local/adfs. Only Active Directory with AD FS is validated. | [Learn](https://learn.microsoft.com/azure/azure-local/manage/disconnected-operations-identity?view=azloc-2611) |

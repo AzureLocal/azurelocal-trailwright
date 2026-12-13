@@ -75,6 +75,7 @@ npm run test:browser   # Playwright journeys (builds and previews the app)
 - [User guide](docs/USER-GUIDE.md)
 - [What an Azure Local deployment needs, what Trailwright asks, and what hardware discovery can fill in](docs/WHAT-TO-COLLECT.md)
 - [Validation rules](docs/RULES.md) (generated from the code)
+- [How questions are gated](docs/QUESTION-GATING.md): what each design choice asks and drops
 - [The question catalog as data](docs/QUESTION-CATALOG.md): the versioned JSON file the docs Site Assessment page is generated from
 - [infrastructure.yml field reference](docs/INFRASTRUCTURE-YML.md)
 - [Terraform variables, and the retired environment file](docs/ENVIRONMENT-FILE.md)

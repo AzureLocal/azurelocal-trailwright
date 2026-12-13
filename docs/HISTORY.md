@@ -11,7 +11,7 @@ The decision of 6 October 2026 was to rebuild rather than patch, because the imp
 - had a frozen support baseline and a vendor tarball dependency that broke `npm ci` where remote tarballs are blocked;
 - had a user guide that referred to the private catalog.
 
-The rebuild uses the same stack as Surveyor so the tools feel like one family: Vite, React 18, TypeScript, Tailwind, Zustand, Zod, Radix UI, Vitest and Playwright, with readable source and one concern per file. Dependencies come from the npm registry only.
+The rebuild uses the same stack as Surveyor so the tools feel like one family: Vite, React 19, TypeScript, Tailwind, Zustand, Zod, Radix UI, Vitest and Playwright, with readable source and one concern per file. Dependencies come from the npm registry only.
 
 ## What was built (as of version 1.0.0)
 

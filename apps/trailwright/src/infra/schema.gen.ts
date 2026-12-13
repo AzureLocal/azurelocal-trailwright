@@ -53,7 +53,8 @@ export interface AzureLocalInfrastructureYml {
       | 'beacon'
       | 's2d_cartographer'
       | 'loadtools'
-      | 'draftsman';
+      | 'draftsman'
+      | 'ad_preparation';
     /**
      * Your own version of this file.
      */
@@ -212,7 +213,7 @@ export interface AzureLocalInfrastructureYml {
      */
     automation_identity?: {
       /**
-       * The kind of identity that runs the automation: a managed identity (preferred, no secret to keep) or a service principal.
+       * The kind of identity that runs the automation: a service principal or, for other automation, a managed identity. Azure Local deployment does not support a managed identity: the identity that deploys is a user or a service principal, with a federated credential first, a certificate second, never a client secret.
        */
       type: 'managed_identity' | 'service_principal';
       /**
@@ -224,11 +225,7 @@ export interface AzureLocalInfrastructureYml {
        */
       client_id?: string;
       /**
-       * Schema 5.6.39. Service principal only: a secret reference to the client secret (keyvault://<vault>/<secret>, the vault listed in key_vaults; env://<name>, file://<name> or command://<name>). Never the value. Connect-AzureSession.ps1 -AsAutomationIdentity reads it through the toolkit resolver, in memory; a keyvault:// reference is read with a sign-in that already exists for the tenant. Prefer certificate_thumbprint, which needs no secret. Leave it out for a managed identity.
-       */
-      client_secret?: string;
-      /**
-       * Schema 5.6.39. Service principal only: thumbprint (40 hex characters) of the service principal certificate in the certificate store of the machine that runs the automation (CurrentUser or LocalMachine My). Connect-AzureSession.ps1 -AsAutomationIdentity signs in with it before it considers client_secret. Not a secret.
+       * Schema 5.6.39. Service principal only: thumbprint (40 hex characters) of the service principal certificate in the certificate store of the machine that runs the automation (CurrentUser or LocalMachine My). Connect-AzureSession.ps1 -AsAutomationIdentity signs in with it first; without it, a federated token (AZURE_FEDERATED_TOKEN_FILE). Not a secret.
        */
       certificate_thumbprint?: string;
       /**
@@ -1293,6 +1290,66 @@ export interface AzureLocalInfrastructureYml {
          */
         scope?: string;
       }[];
+      /**
+       * Schema 5.6.44. Optional. Privileged Identity Management for the instance's groups. Read by the parked task scripts/deferred/pim-conditional-access (it needs paid Microsoft Entra ID licences; DC-059). Absent: no PIM assignment is planned.
+       */
+      pim?: {
+        /**
+         * Schema 5.6.44. The Microsoft Entra roles a group is eligible for through PIM. Each group must be listed under identity.entra.groups.
+         */
+        eligible_assignments?: {
+          /**
+           * Schema 5.6.44. Name of the group (identity.entra.groups[].name) that becomes eligible.
+           */
+          group: string;
+          /**
+           * Schema 5.6.44. Display name of the Microsoft Entra role the group is eligible for.
+           */
+          role: string;
+          /**
+           * Schema 5.6.44. The longest time one activation lasts, in hours (1 to 24).
+           */
+          max_activation_hours?: number;
+          /**
+           * Schema 5.6.44. Whether an activation needs a written justification.
+           */
+          require_justification?: boolean;
+          /**
+           * Schema 5.6.44. Whether an activation needs the approval of another person.
+           */
+          require_approval?: boolean;
+        }[];
+      };
+      /**
+       * Schema 5.6.44. Optional. Conditional Access policies for the instance's groups. Read by the parked task scripts/deferred/pim-conditional-access (it needs paid Microsoft Entra ID licences; DC-059). Absent: no policy is planned.
+       */
+      conditional_access?: {
+        /**
+         * Schema 5.6.44. The policies to create. A policy that is enforced (state enabled) must exclude the emergency access (break-glass) accounts.
+         */
+        policies?: {
+          /**
+           * Schema 5.6.44. Display name of the policy. Unique in the list.
+           */
+          name: string;
+          /**
+           * Schema 5.6.44. The policy state. Empty: enabledForReportingButNotEnforced (report-only), so a new policy cannot lock anybody out.
+           */
+          state?: 'enabled' | 'disabled' | 'enabledForReportingButNotEnforced';
+          /**
+           * Schema 5.6.44. Names of the groups (identity.entra.groups[].name) the policy applies to.
+           */
+          include_groups: string[];
+          /**
+           * Schema 5.6.44. Names of the groups the policy skips: the emergency access (break-glass) accounts go here.
+           */
+          exclude_groups?: string[];
+          /**
+           * Schema 5.6.44. Whether the policy grants access only after multifactor authentication.
+           */
+          require_mfa?: boolean;
+        }[];
+      };
     };
     /**
      * The Active Directory the instance joins and its accounts. Applies when scenario.identity is active_directory.
@@ -1384,7 +1441,7 @@ export interface AzureLocalInfrastructureYml {
        */
       precreate_computer_objects?: boolean;
       /**
-       * Schema 5.6.28. Whether Set-ADConfiguration.ps1 creates the parent OUs of ou_path that are missing, from the domain down, before it runs New-HciAdObjectsPreCreation. Microsoft's cmdlet creates only the OU itself and stops when its parent does not exist; Microsoft Learn (Prepare Active Directory for Azure Local deployment, Considerations for large scale deployments) recommends one OU per instance under a single parent OU. A parent that exists is never changed, and no group policy setting is made on a parent it creates. Default false: a missing parent stops the script with exit code 1 and nothing is created.
+       * Schema 5.6.28. Whether Set-ADConfiguration.ps1 creates the parent OUs of ou_path that are missing, from the domain down, before it runs New-HciAdObjectsPreCreation. Microsoft's cmdlet creates only the OU itself and stops when its parent does not exist; Microsoft Learn (Prepare Active Directory for Azure Local deployment, Considerations for large scale deployments) recommends one OU per instance under a single parent OU. A parent that exists is never changed, and Block Inheritance (gPOptions 1) is set on a parent it creates, as Learn recommends for the parent and the instance OU, and nothing else is set on it. Default false: a missing parent stops the script with exit code 1 and nothing is created.
        */
       create_parent_ous?: boolean;
       /**
@@ -3309,13 +3366,9 @@ export interface AzureLocalInfrastructureYml {
      */
     authentication?: {
       /**
-       * oidc: a federated credential per repository and environment, no secret. client_secret: a secret, stored only in Key Vault (devops.authentication.client_secret) and in the platform as a masked variable. Every toolkit pipeline follows it: task 05 sets AZL_AUTH_METHOD (GitHub, GitLab, the Azure DevOps variable group), and the sign-in steps choose OIDC or the secret by it (schema 5.6.28). A managed identity of the runner is not a method of the pipelines.
+       * oidc: a federated credential per repository and environment, no secret. It is the only method: the toolkit uses no client secret, so a file with the method client_secret, or with the key devops.authentication.client_secret, is refused by tasks 01 and 05 with exit code 2 before anything is created or read (schema 5.6.43). Every toolkit pipeline follows it: task 05 sets AZL_AUTH_METHOD (GitHub, GitLab, the Azure DevOps variable group). A managed identity of the runner is not a method of the pipelines.
        */
-      method?: 'oidc' | 'client_secret';
-      /**
-       * Key Vault reference where task 01 stores the generated client secret (method client_secret).
-       */
-      client_secret?: string;
+      method?: 'oidc';
       /**
        * Roles the service principal gets on each subscription. Default: Contributor and User Access Administrator, as the automation docs say. Narrow them when you can.
        */

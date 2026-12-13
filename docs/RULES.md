@@ -4,7 +4,7 @@ Generated from the rule registry (`apps/trailwright/src/rules`); do not edit by 
 
 Every rule follows the current Azure Local release, 12.2611 (latest), and carries the Microsoft Learn page its claim comes from. The example message is the one produced by the rule's test case.
 
-140 rules.
+141 rules.
 
 | Rule | Severity | Applies to | Example message | Learn source |
 |---|---|---|---|---|
@@ -53,6 +53,7 @@ Every rule follows the current Azure Local release, 12.2611 (latest), and carrie
 | ID-003 | information | All designs | With local identity and Key Vault, Windows Admin Center is not supported; use PowerShell, Azure Monitor and the Azure portal. | [Learn](https://learn.microsoft.com/azure/azure-local/deploy/deployment-local-identity-with-key-vault-overview?view=azloc-2611#tool-compatibility-in-azure-local-environments-configured-with-azure-key-vault) |
 | ID-004 | error | All designs | The local administrator user name is needed (localAdminUserName). Its password is supplied at deployment. | [Learn](https://learn.microsoft.com/azure/azure-local/deploy/deployment-azure-resource-manager-template?view=azloc-2611#arm-template-parameters-reference) |
 | ID-005 | error | All designs | Local identity needs the DNS zone name for the cluster. | [Learn](https://learn.microsoft.com/azure/azure-local/deploy/deployment-azure-resource-manager-template?view=azloc-2611#arm-template-parameters-reference) |
+| ID-006 | error | All designs | This is a Key Vault secret name (letters, numbers and hyphens, up to 127), not a value or a keyvault:// reference. Store the value in the platform Key Vault and give the name of the secret. | [Learn](https://learn.microsoft.com/azure/azure-local/deploy/deployment-azure-resource-manager-template?view=azloc-2611#arm-template-parameters-reference) |
 | INF-001 | error | All designs | The management IP pool needs at least six consecutive addresses; this one has 4. It cannot be changed after deployment. | [Learn](https://learn.microsoft.com/azure/azure-local/plan/cloud-deployment-network-considerations?view=azloc-2611#decision-8-determine-management-ips-and-infrastructure-network) |
 | INF-002 | error | All designs | A static design needs the default gateway. | [Learn](https://learn.microsoft.com/azure/azure-local/plan/cloud-deployment-network-considerations?view=azloc-2611#decision-8-determine-management-ips-and-infrastructure-network) |
 | INF-003 | error | All designs | A DNS server (10.96.1.10) falls inside 10.96.0.0/12, which the platform reserves for Kubernetes services and pods; use another range. | [Learn](https://learn.microsoft.com/azure/azure-local/plan/cloud-deployment-network-considerations?view=azloc-2611#decision-8-determine-management-ips-and-infrastructure-network) |

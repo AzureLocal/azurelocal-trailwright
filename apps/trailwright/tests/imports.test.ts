@@ -83,6 +83,19 @@ describe('project file', () => {
     expect(bad.ok).toBe(false);
     if (!bad.ok) expect(bad.error.length).toBeGreaterThan(0);
   });
+
+  it('keeps the secret names and the ZTP admin user name, and opens an older file without them', () => {
+    const p = createEmptyProject('x');
+    p.identity = { ...p.identity, localAdminUsernameSecret: 'a-user', localAdminPasswordSecret: 'a-pass', lcmPasswordSecret: 'a-lcm' };
+    p.provisioning = { ...p.provisioning, adminUsername: 'ztpadmin', adminPasswordSecret: 'z-pass' };
+    const back = parseProjectFile(JSON.stringify(p));
+    expect(back.ok && [back.project.identity.localAdminUsernameSecret, back.project.identity.localAdminPasswordSecret, back.project.identity.lcmPasswordSecret, back.project.provisioning.adminUsername, back.project.provisioning.adminPasswordSecret]).toEqual(['a-user', 'a-pass', 'a-lcm', 'ztpadmin', 'z-pass']);
+    const old = JSON.parse(JSON.stringify(createEmptyProject('x')));
+    for (const k of ['localAdminUsernameSecret', 'localAdminPasswordSecret', 'lcmPasswordSecret']) delete old.identity[k];
+    for (const k of ['adminUsername', 'adminPasswordSecret']) delete old.provisioning[k];
+    const opened = parseProjectFile(JSON.stringify(old));
+    expect(opened.ok && [opened.project.identity.lcmPasswordSecret, opened.project.provisioning.adminUsername]).toEqual(['', '']);
+  });
 });
 
 describe('a real Surveyor 2.8.0 project file', () => {

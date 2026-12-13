@@ -27,6 +27,16 @@ export const IdentityScreen: FC = () => {
 
       <TextInput id="local-admin-username" label="Local administrator user name" value={identity.localAdminUsername} hint="The same on every machine. The password is a secret: supply it at deployment, it is never stored here." onChange={(localAdminUsername) => set({ localAdminUsername })} />
 
+      <div className="space-y-2 rounded-lg border border-gray-200 bg-gray-50 p-4">
+        <h2 className="text-lg font-medium text-gray-800">Secret names in the platform Key Vault</h2>
+        <p className="text-xs text-gray-600">Names of secrets only, never a user name, a password or a keyvault:// reference. The export points each one at the platform Key Vault. Leave a name empty to use the toolkit&apos;s default.</p>
+        <div className="grid gap-4 md:grid-cols-2">
+          <TextInput id="local-admin-username-secret" label="Secret that holds the local administrator user name" value={identity.localAdminUsernameSecret} hint="Optional. Letters, numbers and hyphens." onChange={(localAdminUsernameSecret) => set({ localAdminUsernameSecret })} />
+          <TextInput id="local-admin-password-secret" label="Secret that holds the local administrator password" value={identity.localAdminPasswordSecret} hint="Default local-admin-password." onChange={(localAdminPasswordSecret) => set({ localAdminPasswordSecret })} />
+          {identity.mode === 'active-directory' && <TextInput id="lcm-password-secret" label="Secret that holds the deployment (LCM) user password" value={identity.lcmPasswordSecret} hint="Default lcm-password." onChange={(lcmPasswordSecret) => set({ lcmPasswordSecret })} />}
+        </div>
+      </div>
+
       {identity.mode === 'active-directory' && (
         <div className="space-y-4 rounded-lg border border-gray-200 bg-gray-50 p-4">
           <h2 className="text-lg font-medium text-gray-800">Active Directory</h2>

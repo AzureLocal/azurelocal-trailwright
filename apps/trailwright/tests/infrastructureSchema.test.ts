@@ -227,6 +227,21 @@ describe('where a value of the design goes', () => {
     expect(doc.key_vaults).toHaveLength(1);
   });
 
+  it('writes the secret names and the ZTP admin user name the design gives, in the platform vault, and validates against the schema', () => {
+    const p = sample('private path with SDN');
+    p.identity = { ...p.identity, localAdminUsernameSecret: 'azl-admin-user', localAdminPasswordSecret: 'azl-admin-pass', lcmPasswordSecret: 'azl-lcm-pass' };
+    p.provisioning = { ...p.provisioning, adminUsername: 'ztpadmin', adminPasswordSecret: 'azl-ztp-pass' };
+    const doc = exported(p);
+    const vault = (doc.key_vaults as { name: string }[])[0].name;
+    expect(problems(doc)).toEqual([]);
+    expect(doc.identity.local_admin).toMatchObject({ username_secret: `keyvault://${vault}/azl-admin-user`, password: `keyvault://${vault}/azl-admin-pass` });
+    if (doc.identity.active_directory) expect(doc.identity.active_directory.lcm_user.password).toBe(`keyvault://${vault}/azl-lcm-pass`);
+    expect(doc.provisioning.simplified.admin).toEqual({ username: 'ztpadmin', password: `keyvault://${vault}/azl-ztp-pass` });
+    expect(doc.key_vaults).toHaveLength(1);
+    // Names only: a value or a reference in the field is an error and never reaches a second vault.
+    expect(JSON.stringify(doc)).not.toContain('keyvault://other');
+  });
+
   it('writes a SAN design with its cluster networks and without Storage Spaces Direct keys', () => {
     const doc = exported(sample('disaggregated SAN'));
     expect(doc.storage).toEqual({ san: { type: 'iscsi', infra_volume_lun_id: 'LUN-INFRA-0001', performance_history_lun_id: 'LUN-PERF-0002' } });

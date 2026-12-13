@@ -65,6 +65,21 @@ export const inputRules: Rule[] = [
         : [],
   },
   {
+    id: 'ID-006',
+    learnUrl: ARM,
+    check: (p) => {
+      const names: [string, string][] = [
+        ['identity.localAdminUsernameSecret', p.identity.localAdminUsernameSecret],
+        ['identity.localAdminPasswordSecret', p.identity.localAdminPasswordSecret],
+        ['identity.lcmPasswordSecret', p.identity.lcmPasswordSecret],
+        ['provisioning.adminPasswordSecret', p.provisioning.osInstall === 'simplified' ? p.provisioning.adminPasswordSecret : ''],
+      ];
+      return names
+        .filter(([, v]) => v.trim() && !/^[A-Za-z0-9-]{1,127}$/.test(v.trim()))
+        .map(([field]) => f('ID-006', 'error', field, 'This is a Key Vault secret name (letters, numbers and hyphens, up to 127), not a value or a keyvault:// reference. Store the value in the platform Key Vault and give the name of the secret.', ARM));
+    },
+  },
+  {
     id: 'ID-005',
     learnUrl: ARM,
     check: (p) => {

@@ -66,6 +66,8 @@ export const ProvisioningScreen: FC = () => {
               <TextInput id="prov-timeserver" label="Time server" value={prov.timeServer} hint="The common time server for synchronized system time." onChange={(timeServer) => set({ timeServer })} />
               <TextInput id="prov-proxy" label="Proxy server" value={prov.proxyServer} hint="Only a non-authenticated proxy; no PAC file; not on a .local domain. Leave empty for direct outbound." onChange={(proxyServer) => set({ proxyServer })} />
               <TextInput id="prov-keyvault" label="Key Vault for administrator credentials" value={prov.adminKeyVaultName} hint="Part of the site configuration." onChange={(adminKeyVaultName) => set({ adminKeyVaultName })} />
+              <TextInput id="prov-admin-username" label="Provisioning administrator user name (azurelocal-ztp)" value={prov.adminUsername} hint="The administrator the OS install creates on each machine. Empty: the local administrator user name from Identity." onChange={(adminUsername) => set({ adminUsername })} />
+              <TextInput id="prov-admin-secret" label="Secret that holds that administrator's password" value={prov.adminPasswordSecret} hint="A secret name in the platform Key Vault, never the password. Default provisioning-admin-password." onChange={(adminPasswordSecret) => set({ adminPasswordSecret })} />
             </div>
           </div>
 

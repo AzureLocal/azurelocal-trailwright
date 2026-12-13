@@ -87,6 +87,12 @@ const identitySchema = z.object({
   lcmUsername: z.string().default(''),
   // Local administrator user name for the machines (the password is a secret, never stored here).
   localAdminUsername: z.string().default(''),
+  // Names of the Key Vault secrets (never values) in the platform Key Vault: the one that holds the local administrator user
+  // name (identity.local_admin.username_secret), its password (local_admin.password) and the LCM user's password
+  // (active_directory.lcm_user.password). Empty: the export uses the toolkit's master template names.
+  localAdminUsernameSecret: z.string().default(''),
+  localAdminPasswordSecret: z.string().default(''),
+  lcmPasswordSecret: z.string().default(''),
   // Local identity: how DNS is configured and the DNS zone.
   dnsServerConfig: z.enum(['UseDnsServer', 'UseForwarder']).default('UseDnsServer'),
   dnsZoneName: z.string().default(''),
@@ -292,6 +298,11 @@ const provisioningSchema = z
     siteResourceGroup: z.string().default(''),
     proxyServer: z.string().default(''),
     adminKeyVaultName: z.string().default(''),
+    // Simplified machine provisioning (azurelocal-ztp): the user name of the administrator the OS install creates on each machine
+    // (provisioning.simplified.admin.username; empty uses the local administrator's), and the name of the secret in the platform
+    // Key Vault that holds its password (admin.password). A name, never the password.
+    adminUsername: z.string().default(''),
+    adminPasswordSecret: z.string().default(''),
     // The operating system software version chosen for the machines when they are provisioned.
     osVersion: z.string().default(''),
     // Simplified machine provisioning as azurelocal-ztp runs it: the maintenance environment ISO and the SMB share the BMCs

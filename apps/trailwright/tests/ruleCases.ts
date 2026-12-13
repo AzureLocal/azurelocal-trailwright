@@ -94,6 +94,7 @@ export const fires: Record<string, DeepPartial<Project>> = {
   'AD-002': { identity: { lcmUsername: '1bad' } },
   'AD-003': { identity: { domain: 'not a domain' } },
   'ID-004': { identity: { localAdminUsername: '' } },
+  'ID-006': { identity: { localAdminPasswordSecret: 'keyvault://kv/secret' } },
   'ID-005': { identity: { mode: 'local-identity-key-vault', keyVaultName: 'kv-example', dnsZoneName: '' } },
   'INF-001': { infrastructure: { endIp: '192.0.2.24' } },
   'INF-002': { infrastructure: { gateway: '' } },

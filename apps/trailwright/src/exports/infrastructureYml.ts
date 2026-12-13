@@ -282,9 +282,13 @@ function networking(p: P): Draft['networking'] {
 function identity(p: P, vault: string): Draft['identity'] {
   const id = p.identity;
   return {
-    local_admin: { username: id.localAdminUsername, password: ref(vault, SECRET.localAdmin) },
+    local_admin: {
+      username: id.localAdminUsername,
+      ...(text(id.localAdminUsernameSecret) ? { username_secret: ref(vault, text(id.localAdminUsernameSecret)) } : {}),
+      password: ref(vault, text(id.localAdminPasswordSecret) || SECRET.localAdmin),
+    },
     ...(id.mode === 'active-directory'
-      ? { active_directory: { domain_fqdn: id.domain, ou_path: id.ouPath, lcm_user: { username: id.lcmUsername, password: ref(vault, SECRET.lcm) } } }
+      ? { active_directory: { domain_fqdn: id.domain, ou_path: id.ouPath, lcm_user: { username: id.lcmUsername, password: ref(vault, text(id.lcmPasswordSecret) || SECRET.lcm) } } }
       : { local_identity: { dns_server_config: DNS_SERVER_CONFIG[id.dnsServerConfig], dns_zone: id.dnsZoneName, dns_forwarders: id.dnsForwarders } }),
   };
 }
@@ -332,9 +336,9 @@ function provisioning(p: P, vault: string): Draft['provisioning'] {
       site_name: v.siteName,
       resource_group: v.siteResourceGroup,
       maintenance_iso: v.maintenanceIso,
-      // The local administrator the machines are provisioned with is the deployment's local administrator. Its password is read from
-      // the platform vault (the one in key_vaults), so no second vault is listed.
-      admin: { username: p.identity.localAdminUsername, password: ref(vault, SECRET.provisioningAdmin) },
+      // The administrator the machines are provisioned with is the deployment's local administrator unless the design names another
+      // user. Its password is read from the platform vault (the one in key_vaults), so no second vault is listed.
+      admin: { username: text(v.adminUsername) || p.identity.localAdminUsername, password: ref(vault, text(v.adminPasswordSecret) || SECRET.provisioningAdmin) },
       media_share: { name: v.mediaShareName, host: v.mediaShareHost },
       ...(text(v.timeServer) ? { ntp: { configuration: 'Manual' as const, server: text(v.timeServer) } } : {}),
     },

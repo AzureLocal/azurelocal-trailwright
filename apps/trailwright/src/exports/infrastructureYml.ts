@@ -260,7 +260,7 @@ function networking(p: P): Draft['networking'] {
       : {}),
     outbound: {
       ...(path === 'proxy' || path === 'proxy-arc-gateway' ? { proxy: { url: p.connectivity.proxyUrl } } : {}),
-      ...(path !== 'direct' && path !== 'proxy' ? { arc_gateway: { name: p.connectivity.arcGatewayName } } : {}),
+      ...(path !== 'direct' && path !== 'proxy' ? { arc_gateway: { name: p.connectivity.arcGatewayName, ...(text(p.connectivity.arcGatewayResourceGroup) ? { resource_group: text(p.connectivity.arcGatewayResourceGroup) } : {}) } } : {}),
       ...(path === 'private-path'
         ? {
             private_path: {

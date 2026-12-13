@@ -89,7 +89,7 @@ export const connectivityRules: Rule[] = [
     learnUrl: GATEWAY_URL,
     check: (p) =>
       (p.connectivity.path === 'arc-gateway' || p.connectivity.path === 'proxy-arc-gateway' || p.connectivity.path === 'private-path') && !p.connectivity.arcGatewayName.trim()
-        ? [{ id: 'CON-009', severity: 'warning', field: 'connectivity.arcGatewayName', message: 'Name the Arc gateway resource. It must exist, in the same subscription as the machines, before they register; it cannot be enabled after deployment.', learnUrl: GATEWAY_URL }]
+        ? [{ id: 'CON-009', severity: 'warning', field: 'connectivity.arcGatewayName', message: 'Name the Arc gateway resource. It must exist, in the same subscription as the machines, before they register (with simplified machine provisioning, before the provisioning starts); it cannot be enabled after deployment.', learnUrl: GATEWAY_URL }]
         : [],
   },
   {

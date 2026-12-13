@@ -146,8 +146,10 @@ describe('options that the design rules out say why', () => {
   const base = load('infrastructure.example.yml');
   const option = (d: Draft, id: string, value: string) => catalog.find((q) => q.id === id)!.options!.find((o) => o.value === value)!.available?.(d) ?? true;
 
-  it('Arc gateway is not offered with simplified provisioning or in Azure Government', () => {
-    expect(option(base, 'scenario.outbound_path', 'arc_gateway')).toMatch(/simplified/);
+  it('Arc gateway is offered with simplified provisioning, and not in Azure Government', () => {
+    expect(option(base, 'scenario.outbound_path', 'arc_gateway')).toBe(true);
+    expect(option(base, 'scenario.outbound_path', 'proxy_arc_gateway')).toBe(true);
+    expect(option(base, 'scenario.outbound_path', 'private_path')).toBe(true);
     expect(option(withScenario(base, { os_install: 'iso', cloud: 'government' }), 'scenario.outbound_path', 'arc_gateway')).toMatch(/public cloud/);
     expect(option(withScenario(base, { os_install: 'iso' }), 'scenario.outbound_path', 'arc_gateway')).toBe(true);
   });
@@ -159,8 +161,9 @@ describe('options that the design rules out say why', () => {
   });
 
   it('a picked option that is ruled out is reported', () => {
-    const asked = ask(catalog.find((q) => q.id === 'scenario.outbound_path')!, withScenario(base, { outbound_path: 'arc_gateway' }));
-    expect(asked[0].problem).toMatch(/not supported with simplified/);
+    const asked = ask(catalog.find((q) => q.id === 'scenario.outbound_path')!, withScenario(base, { outbound_path: 'arc_gateway', cloud: 'government' }));
+    expect(asked[0].problem).toMatch(/public cloud/);
+    expect(ask(catalog.find((q) => q.id === 'scenario.outbound_path')!, withScenario(base, { outbound_path: 'arc_gateway' }))[0].problem).toBeUndefined();
   });
 });
 

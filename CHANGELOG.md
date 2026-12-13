@@ -5,6 +5,9 @@ All notable changes to Azure Local Trailwright are recorded here. The format fol
 ## [Unreleased]
 
 ### Added
+- **Arc gateway is offered with simplified machine provisioning** (issue 30). The scenario question no longer blocks the Arc gateway, proxy and Arc gateway, and private path outbound choices for a design that provisions with simplified machine provisioning (Azure Government still blocks them). `networking.outbound.arc_gateway.resource_group` is asked and exported. PRV-001 is information now (the gateway must exist before the provisioning starts; it was an error saying unsupported) and CON-009 says the same. The toolkit validator accepts a sample ZTP plus Arc gateway design (the sample is in `tests/exportProjects.ts`).
+
+### Added
 - **CI runs the toolkit validator on the export** (issue 24). `tests/toolkitValidator.test.ts` runs the toolkit's validator over the `infrastructure.yml` of every sample design and fails on any error finding and on AZL-078; the workflow installs `powershell-yaml` and checks the toolkit out at the pinned commit `TOOLKIT_REF`. The validator found real gaps, now closed: the SDN logical network asks for its virtual switch name (`vm_switch_name`, AZL-076); the BMC login, the iSCSI array targets (`storage.san.iscsi.targets`), each machine's iSCSI initiator name (`nodes[].san.initiator_iqn`), the Fibre Channel fabrics and target WWPNs and the array name, vendor and model (`storage.san.array`) are questions; with static addresses and simplified provisioning the provisioning network and its DHCP range are asked (AZL-078).
 
 ### Fixed

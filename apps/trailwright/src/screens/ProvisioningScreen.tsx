@@ -9,7 +9,7 @@ type Provisioning = Project['provisioning'];
 
 const osOptions = [
   { value: 'iso', label: 'Install the OS from an ISO', description: 'Step 3A. Install the Azure Stack HCI operating system on each machine locally, then register it with Azure Arc (step 5).' },
-  { value: 'simplified', label: 'Simplified machine provisioning (preview)', description: 'Step 3B. Prepare each machine from a USB drive, then install the OS and register it from the Azure portal using the machine ownership voucher. Arc gateway is not supported.' },
+  { value: 'simplified', label: 'Simplified machine provisioning (preview)', description: 'Step 3B. Prepare each machine from a USB drive, then install the OS and register it from the Azure portal using the machine ownership voucher. Arc gateway is supported: the gateway resource must exist first.' },
 ];
 
 const deployOptions = [
@@ -138,7 +138,7 @@ export const ProvisioningScreen: FC = () => {
       <div className="rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm text-gray-700">
         <h2 className="mb-1 text-lg font-medium text-gray-800">Registration with Azure Arc</h2>
         {prov.osInstall === 'simplified' ? (
-          <p>Simplified machine provisioning registers the machines with Azure Arc as part of the provisioning, so there is no separate registration script.</p>
+          <p>Simplified machine provisioning registers the machines with Azure Arc as part of the provisioning{usesGateway ? ', through the Arc gateway you chose (create the gateway resource first)' : ''}, so there is no separate registration script.</p>
         ) : (
           <p>
             From the outbound connectivity you chose: {usesGateway ? 'register the machines with the Arc gateway (step 5B)' : 'register the machines without the Arc gateway (step 5A)'}

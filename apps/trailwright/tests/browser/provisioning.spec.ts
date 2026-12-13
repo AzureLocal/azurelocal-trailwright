@@ -24,14 +24,15 @@ test('simplified machine provisioning asks for the site, the machines and the pr
   await expect(page.getByLabel('Findings')).not.toContainText('needs its serial number');
 });
 
-test('the Arc gateway conflicts with simplified provisioning, and the ISO path registers with it', async ({ page }) => {
+test('the Arc gateway is supported with simplified provisioning, and the ISO path registers with it', async ({ page }) => {
   await page.goto('/#/project');
   await step(page, 'Outbound connectivity').click();
   await page.getByRole('radio', { name: 'Arc gateway', exact: true }).check();
   await step(page, 'Provisioning and deployment method').click();
   await expect(page.getByText('register the machines with the Arc gateway (step 5B)')).toBeVisible();
   await page.getByRole('radio', { name: 'Simplified machine provisioning (preview)' }).check();
-  await expect(page.getByLabel('Findings')).toContainText('not supported with simplified machine provisioning');
+  await expect(page.getByLabel('Findings')).toContainText('Simplified machine provisioning supports the Azure Arc gateway');
+  await expect(page.getByLabel('Findings')).not.toContainText('not supported with simplified machine provisioning');
   await expect(page.getByText('registers the machines with Azure Arc as part of the provisioning')).toBeVisible();
 });
 

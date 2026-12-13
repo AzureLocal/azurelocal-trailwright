@@ -13,7 +13,7 @@ export const provisioningRules: Rule[] = [
     learnUrl: SMP,
     check: (p) =>
       p.provisioning.osInstall === 'simplified' && usesGateway(p.connectivity.path)
-        ? [{ id: 'PRV-001', severity: 'error', field: 'provisioning.osInstall', message: 'The Azure Arc gateway is not supported with simplified machine provisioning in the preview; choose the ISO install, or an outbound path without the Arc gateway.', learnUrl: SMP }]
+        ? [{ id: 'PRV-001', severity: 'info', field: 'provisioning.osInstall', message: 'Simplified machine provisioning supports the Azure Arc gateway: the machines register through it. The gateway resource must exist, in the same subscription, before the provisioning starts, and the provisioning site must reach it.', learnUrl: SMP }]
         : [],
   },
   {

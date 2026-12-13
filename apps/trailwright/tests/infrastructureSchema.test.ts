@@ -193,6 +193,8 @@ describe('where a value of the design goes', () => {
     expect(doc.scenario).toEqual({ identity: 'active_directory', storage_architecture: 's2d', storage_connectivity: 'switched', topology: 'rack_aware', connectivity: 'connected', cloud: 'public', outbound_path: 'proxy_arc_gateway', os_install: 'iso', deploy_method: 'portal' });
     expect(doc.nodes.map((n: Doc) => n.zone)).toEqual(['Zone1', 'Zone1', 'Zone2', 'Zone2']);
     expect(doc.networking.outbound).toEqual({ proxy: { url: 'http://proxy.improbability.cloud:3128' }, arc_gateway: { name: 'arcgw-iic-01' } });
+    p.connectivity = { ...p.connectivity, arcGatewayResourceGroup: 'rg-example-gateway' };
+    expect(exported(p).networking.outbound.arc_gateway).toEqual({ name: 'arcgw-iic-01', resource_group: 'rg-example-gateway' });
   });
 
   it('writes the management network as a subnet, with the pool, and each machine with its address', () => {

@@ -109,6 +109,14 @@ export const exportProjects: Array<[string, () => Project]> = [
     p.answers = { networking: { management: { ip_assignment: 'dhcp', ...provisioningDhcp } }, hardware: { bmc: bmcLogin } } as Project['answers'];
     return p;
   }],
+  ['simplified provisioning with an Arc gateway (the gateway resource group is written)', () => {
+    const p = createExampleProject();
+    p.connectivity = { ...p.connectivity, path: 'arc-gateway', arcGatewayName: 'arcgw-example-001', arcGatewayResourceGroup: 'rg-example-gateway' };
+    p.provisioning = { ...p.provisioning, osInstall: 'simplified', hardwareSku: 'dell-ax-750', timeZone: 'UTC', timeServer: 'time.example.com', siteName: 'iic-site-01', siteResourceGroup: 'rg-iic-azl-01', adminKeyVaultName: 'kv-iic-mgmt-01', osVersion: '12.2611.1004.9', maintenanceIso: 'latest', mediaShareName: 'ztp-virtual-usb', mediaShareHost: '198.51.100.5' };
+    p.hardware = { ...p.hardware, nodes: p.hardware.nodes.map((n, i) => ({ ...n, bmcIp: `198.51.100.${11 + i}`, managementMac: `00:00:5E:00:53:${11 + i}` })) };
+    p.answers = { networking: { management: provisioningDhcp }, hardware: { bmc: bmcLogin } } as Project['answers'];
+    return p;
+  }],
   ['empty design', () => {
     const p = createExampleProject();
     p.hardware = { ...p.hardware, nodes: [] };

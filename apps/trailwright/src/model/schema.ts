@@ -187,6 +187,8 @@ const connectivitySchema = z.object({
   proxyUrl: z.string().optional(),
   // Needed by every path that uses Arc gateway: the gateway resource, in the same subscription as the machines.
   arcGatewayName: z.string().default(''),
+  // The resource group of the gateway resource. Empty: the instance's resource group (the toolkit's default).
+  arcGatewayResourceGroup: z.string().default(''),
   privatePath: privatePathSchema,
 });
 

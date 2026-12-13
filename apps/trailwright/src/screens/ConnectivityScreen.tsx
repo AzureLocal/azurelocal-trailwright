@@ -44,6 +44,13 @@ export const ConnectivityScreen: FC = () => {
             hint="Created before registration, in the same subscription as the machines. It cannot be enabled after deployment."
             onChange={(arcGatewayName) => set({ arcGatewayName })}
           />
+          <TextInput
+            id="arc-gateway-resource-group"
+            label="Arc gateway resource group"
+            value={connectivity.arcGatewayResourceGroup}
+            hint="Leave empty when the gateway is in the instance's resource group."
+            onChange={(arcGatewayResourceGroup) => set({ arcGatewayResourceGroup })}
+          />
         </div>
       )}
 

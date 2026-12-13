@@ -3,15 +3,15 @@
 // Order matters: an option can depend only on decisions above it.
 import type { Draft } from '../../infra/types';
 import type { Question } from '../types';
-import { isDisconnected, isSimplified, learn, nodeCount, sc, usesS2d } from '../when';
+import { isDisconnected, learn, nodeCount, sc, usesS2d } from '../when';
 
 const s2dMax = 16;
 const sanMax = 64;
 const step = 'scenario' as const;
 
-// Arc gateway (and the private path, which uses it): not with simplified provisioning, and only in the public cloud.
+// Arc gateway (and the private path, which uses it): only in the public cloud. Simplified machine provisioning supports it (the
+// gateway resource must exist before the machines are provisioned).
 function arcGatewayAvailable(d: Draft): true | string {
-  if (isSimplified(d)) return 'Arc gateway is not supported with simplified machine provisioning.';
   if (sc(d).cloud === 'government') return 'Arc gateway is available only in the Azure public cloud.';
   return true;
 }

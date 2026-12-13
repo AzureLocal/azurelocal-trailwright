@@ -68,8 +68,8 @@ export const siteQuestions: Question[] = [
   {
     id: 'azure.automation_identity.type',
     path: 'azure.automation_identity.type',
-    step: 'azure',
-    group: 'Automation identity',
+    step: 'cluster',
+    group: 'Deployment identity',
     label: 'Identity that runs the automation',
     help: 'Pipelines, ZTP and the ARM deployment run as this identity with no one signed in. Leave empty when a person runs them.',
     owner: 'azure',
@@ -80,7 +80,7 @@ export const siteQuestions: Question[] = [
       { value: 'service_principal', label: 'Service principal' },
     ],
   },
-  { id: 'azure.automation_identity.name', path: 'azure.automation_identity.name', step: 'azure', group: 'Automation identity', label: 'Identity name', owner: 'azure', kind: 'text', appliesWhen: (d) => !!d.azure?.automation_identity?.type },
+  { id: 'azure.automation_identity.name', path: 'azure.automation_identity.name', step: 'cluster', group: 'Deployment identity', label: 'Identity name', owner: 'azure', kind: 'text', appliesWhen: (d) => !!d.azure?.automation_identity?.type },
   {
     id: 'key_vaults',
     path: 'key_vaults',

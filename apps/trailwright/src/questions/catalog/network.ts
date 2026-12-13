@@ -195,6 +195,13 @@ export const networkQuestions: Question[] = [
     owner: 'network',
     kind: 'table',
     widget: 'intents',
+    // The starting intents for the topology: one intent for management and compute when there is no storage network (one machine, or a SAN),
+    // else management and compute together with storage on its own, which every storage connectivity supports.
+    suggest: (d) => {
+      const adapters = (from: number, n: number) => Array.from({ length: n }, (_, i) => `pNIC${String(from + i).padStart(2, '0')}`);
+      if (!hasStorageNetwork(d)) return [{ name: 'Management_Compute', traffic: ['management', 'compute'], adapters: adapters(1, 2) }];
+      return [{ name: 'Management_Compute', traffic: ['management', 'compute'], adapters: adapters(1, 2) }, { name: 'Storage', traffic: ['storage'], adapters: adapters(3, 2) }];
+    },
     check: (v, d) => {
       const intents = Array.isArray(v) ? (v as { name?: string; traffic?: string[]; adapters?: string[] }[]) : [];
       const mgmtCount = intents.filter((i) => i.traffic?.includes('management')).length;

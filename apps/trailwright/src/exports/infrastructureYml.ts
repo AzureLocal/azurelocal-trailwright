@@ -250,7 +250,7 @@ function networking(p: P): Draft['networking'] {
     // The cluster networks of a SAN design, on standalone ports: the same names, ports, VLANs and subnets as the ARM parameters.
     ...(usesSan(p) ? { cluster_networks: clusterNetworks.filter((n) => text(n.networkAdapterName) || text(n.addressPrefix)).map((n) => ({ name: n.name, adapter: n.networkAdapterName, vlan_id: n.vlanId, subnet: n.addressPrefix })) } : {}),
     // A VLAN's subnet is the row of the IP plan with the same name.
-    vlans: p.networking.vlans.map((v) => ({ name: v.name, id: v.id, subnet: planOf(v.name) })),
+    vlans: p.networking.vlans.filter((v) => text(v.name)).map((v) => ({ name: v.name, id: v.id, subnet: planOf(v.name) })),
     ...(p.sdn.enabled
       ? {
           logical_networks: p.sdn.logicalNetworks

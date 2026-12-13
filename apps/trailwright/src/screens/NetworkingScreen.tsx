@@ -18,8 +18,9 @@ export const NetworkingScreen: FC = () => {
   const net = project.networking;
   const update = (patch: Partial<Networking>) => setSection('networking', { ...net, ...patch });
 
-  // The two default storage VLANs of Network ATC are 711 and 712.
-  const addVlan = () => update({ vlans: [...net.vlans, { name: `vlan${net.vlans.length + 1}`, id: [711, 712][net.vlans.length] ?? 100 }] });
+  // A new row has no name and no ID: a placeholder name or ID would be exported as if it were a decision. Network ATC's own storage
+  // VLANs (711 and 712) are not guessed either; a row without a name is left out of the exports.
+  const addVlan = () => update({ vlans: [...net.vlans, { name: '', id: 0 }] });
   const updateVlan = (i: number, patch: Partial<Networking['vlans'][number]>) => update({ vlans: net.vlans.map((v, k) => (k === i ? { ...v, ...patch } : v)) });
   const removeVlan = (i: number) => update({ vlans: net.vlans.filter((_, k) => k !== i) });
 
@@ -46,7 +47,7 @@ export const NetworkingScreen: FC = () => {
           {net.vlans.map((vlan, i) => (
             <li key={i} className="flex flex-wrap items-end gap-4">
               <TextInput id={`vlan-${i}-name`} label={`VLAN ${i + 1} name`} value={vlan.name} onChange={(name) => updateVlan(i, { name })} />
-              <NumberInput id={`vlan-${i}-id`} label={`VLAN ${i + 1} ID`} value={vlan.id} onChange={(id) => updateVlan(i, { id })} />
+              <NumberInput id={`vlan-${i}-id`} label={`VLAN ${i + 1} ID`} value={vlan.id} onChange={(id) => updateVlan(i, { id })} hint="0 is untagged." />
               <button type="button" onClick={() => removeVlan(i)} className={removeClass}>
                 Remove VLAN {i + 1}
               </button>

@@ -85,6 +85,7 @@ Trailwright does not deploy anything. It does not hold secrets. The page footer 
 ## Troubleshooting
 
 - **Findings will not clear:** Check the fields named in the finding and read the linked Microsoft Learn page.
+- **A machine model is not in the provisioning list:** The list for simplified machine provisioning is the one Microsoft Learn names for the preview (checked 12 December 2026: Lenovo ThinkAgile MX650 V3 and V4, HPE ProLiant DL360 Gen11, Dell AX-750 and AX-650). A newer model is not on Learn's list either; choose Other hardware and the design says the model is outside the documented list (PRV-002).
 - **A step is missing:** Steps appear only when earlier answers need them. For example, SAN questions appear only for hybrid and disaggregated architectures.
 - **An import is refused:** Check that the file is a Trailwright project JSON, a Surveyor sizing handoff, or a Surveyor project or plan JSON. Trailwright shows the reason for refusing a file.
 - **A download does not start:** Select the export button again. If it still does not start, check your browser's download settings.

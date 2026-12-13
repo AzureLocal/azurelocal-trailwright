@@ -122,3 +122,32 @@ describe('switching a scenario choice leaves no stale answers', () => {
     expect(doc(connected).disconnected).toBeUndefined();
   });
 });
+
+describe('defaults and layout (issue 27)', () => {
+  it('a new design starts with the management and compute intent and a storage intent', async () => {
+    const { createEmptyProject } = await import('../src/model/defaults');
+    const p = createEmptyProject('new');
+    expect(p.networking.intents.map((i) => [i.name, i.traffic])).toEqual([['Management_Compute', ['management', 'compute']], ['Storage', ['storage']]]);
+    expect(p.networking.vlans).toEqual([]);
+  });
+
+  it('suggests one intent when there is no storage network, and two with one', async () => {
+    const { catalog } = await import('../src/questions/catalog');
+    const q = catalog.find((x) => x.id === 'networking.intents')!;
+    const one = createExampleProject();
+    one.hardware = { ...one.hardware, nodes: one.hardware.nodes.slice(0, 1) };
+    expect((q.suggest!(doc(one)) as unknown[]).length).toBe(1);
+    expect((q.suggest!(doc(createExampleProject())) as unknown[]).length).toBe(2);
+  });
+
+  it('asks for the identity that runs the automation on the instance step, with the deployment', async () => {
+    const { catalog } = await import('../src/questions/catalog');
+    expect(catalog.find((q) => q.id === 'azure.automation_identity.type')!.step).toBe('cluster');
+  });
+
+  it('leaves a VLAN without a name out of infrastructure.yml', () => {
+    const p = createExampleProject();
+    p.networking = { ...p.networking, vlans: [...p.networking.vlans, { name: '', id: 0 }] };
+    expect(doc(p).networking?.vlans?.every((v) => !!v.name)).toBe(true);
+  });
+});

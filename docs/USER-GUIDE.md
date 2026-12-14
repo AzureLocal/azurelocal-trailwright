@@ -14,9 +14,30 @@ Trailwright runs in your browser. It saves the project in the browser's local st
 
 The app opens on a landing page that explains the tool and links this documentation. From there you can start a clean design, open a saved Trailwright project or a Surveyor plan, or load the bundled example. If the browser already holds a design, **Continue** takes you back to the step you last had open. Select **Trailwright** at the top of the sidebar to return to the landing page.
 
+## Prerequisites
+
+| Need | Detail |
+|---|---|
+| To use the hosted app | A current Edge, Chrome or Firefox. Nothing to install, no Azure sign-in, no PowerShell. |
+| To run it yourself | Node.js 22.13 or later with npm; `npm install`, then `npm run dev` (see the [README](../README.md)). |
+| To check the exported `infrastructure.yml` | PowerShell 7, the `powershell-yaml` module and a checkout of the Azure Local Toolkit, which holds the validator (`Test-InfrastructureFile.ps1`). |
+| To fill the machine values a design cannot know | The toolkit's hardware discovery (`Invoke-HardwareDiscovery.ps1`, then `Update-InfrastructureYml-FromDiscovery.ps1 -Apply`); see [WHAT-TO-COLLECT.md](WHAT-TO-COLLECT.md). |
+
+## Standalone use and the end-to-end flow
+
+**On its own,** Trailwright is a design and review tool: answer the steps, clear the findings, and export the handoff document, schedules, switch port plan and topology for the people who build and cable the cluster. It needs no input from any other tool and changes nothing in Azure.
+
+**In the Azure Local tool chain,** it sits in the middle:
+
+1. Before: Surveyor's **Sizing handoff for Trailwright** (a `azure-local-sizing-handoff-*.json` file) gives the sized machines, drive layout and volumes. Import it on the Project or Review step ([Importing a Surveyor plan](#importing-a-surveyor-plan)). Skipping Surveyor is fine; you enter the same values by hand.
+2. Here: complete the steps and export `infrastructure.yml` (planning scope, schema 5), the ARM or Bicep parameters and the Terraform variables.
+3. After: run the toolkit's validator on `infrastructure.yml`, run hardware discovery to add serial numbers and port MAC addresses, then the provisioning and deployment tools read the file (the toolkit, azurelocal-ztp, the deploy automation). After deployment, Ranger can produce an as-built manifest that you load on the **As-built compare** step ([AS-BUILT.md](AS-BUILT.md)).
+
+Trailwright reads no key from an existing `infrastructure.yml`; it reads only a Trailwright project JSON, a Surveyor handoff or a Surveyor project or plan. To change a design later, reopen the project JSON and export again.
+
 ## The steps
 
-The steps appear in the left sidebar in groups. A step is shown only when your earlier answers need it, and a badge on each step shows its open findings. **Back** and **Next** move between the visible steps.
+The steps appear in the left sidebar in groups. A step is shown only when your earlier answers need it, and a badge on each step shows its open findings. **Back** and **Next** move between the visible steps. Network design, Intents, VLANs and IP plan, and Management network end with an **I have checked this step** box; a tick appears beside the step in the sidebar once you confirm it.
 
 | Step | What you decide |
 |---|---|
@@ -90,4 +111,7 @@ Trailwright does not deploy anything. It does not hold secrets. The page footer 
 - **A machine model is not in the provisioning list:** The list for simplified machine provisioning is the one Microsoft Learn names for the preview (checked 12 December 2026: Lenovo ThinkAgile MX650 V3 and V4, HPE ProLiant DL360 Gen11, Dell AX-750 and AX-650). A newer model is not on Learn's list either; choose Other hardware and the design says the model is outside the documented list (PRV-002).
 - **A step is missing:** Steps appear only when earlier answers need them. For example, SAN questions appear only for hybrid and disaggregated architectures.
 - **An import is refused:** Check that the file is a Trailwright project JSON, a Surveyor sizing handoff, or a Surveyor project or plan JSON. Trailwright shows the reason for refusing a file.
+- **The Terraform variables export is missing:** it is offered only for designs the deploy automation's cluster-deploy root supports (local identity with a cloud witness). Other designs use the ARM, Bicep and `infrastructure.yml` exports.
+- **The toolkit validator reports missing keys in `infrastructure.yml`:** expected for a planning-scope file. Machine MAC addresses and values no question collects come from hardware discovery or by hand; see [INFRASTRUCTURE-YML.md](INFRASTRUCTURE-YML.md). Anything the design does not hold is left out, never guessed.
+- **Work disappeared after clearing browser data:** the autosave lives in the browser's local storage. Export the project JSON to keep a copy.
 - **A download does not start:** Select the export button again. If it still does not start, check your browser's download settings.

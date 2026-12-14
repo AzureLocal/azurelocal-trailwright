@@ -31,7 +31,7 @@ Surveyor (sizing handoff) -> Trailwright (infrastructure.yml) -> Draftsman / har
 
 | Direction | What | Name |
 |---|---|---|
-| In (sizing) | The sized cluster from Surveyor | `azure-local-sizing-handoff-*.json`, schema 1.0 or 1.1 (Review and export, **Import**): machines, drive layout, volumes with `provisioning_type`, and the sizing results as notes. What the import leaves out is in the [user guide](docs/USER-GUIDE.md#importing-a-surveyor-plan) |
+| In (sizing) | The sized cluster from Surveyor | `azure-local-sizing-handoff-*.json`, any schema 1.x, 1.0 to 1.3 today (Review and export, **Import**): machines, drive layout, volumes with `provisioning_type`, and the sizing results as notes. What the import leaves out is in the [user guide](docs/USER-GUIDE.md#importing-a-surveyor-plan) |
 | In (design) | A saved design | The Trailwright project JSON |
 | Out | The design file | `infrastructure.yml`, schema 5 (`_metadata.schema_version` 5.6.35, `_metadata.scope: trailwright`: a planning scope, so the port MACs may be missing until discovery fills them) |
 | Out | Deployment inputs | ARM and Bicep parameters, Terraform variables; the older environment file (`environment/azure-local/environment.yml`) is **removed**, use `infrastructure.yml` |
